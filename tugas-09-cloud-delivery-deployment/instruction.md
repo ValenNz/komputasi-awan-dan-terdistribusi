@@ -7,9 +7,9 @@
 | Anggota | Fokus utama / deliverable |
 |---|---|
 | Nuevalen Refitra Alswando | Analisis karakteristik esensial NIST dan kebutuhan kerahasiaan, skalabilitas, serta akses lintas instansi. |
-| Galang | Evaluasi deployment model Public, Private, Hybrid, dan Community Cloud; susun alasan pemilihan dan penolakan alternatif. |
-| Haniel | Pemetaan komponen sistem ke IaaS, PaaS, dan SaaS; jelaskan batas tanggung jawab tiap model. |
-| Anam | Identifikasi minimal dua risiko spesifik beserta mitigasi; integrasikan argumen dan buat diagram arsitektur konseptual. |
+| Galang Herjuo Mulya | Evaluasi deployment model Public, Private, Hybrid, dan Community Cloud; susun alasan pemilihan dan penolakan alternatif. |
+| Haniel Juanta Sembiring | Pemetaan komponen sistem ke IaaS, PaaS, dan SaaS; jelaskan batas tanggung jawab tiap model. |
+| Rohmatul Choirul Anam | Identifikasi minimal dua risiko spesifik beserta mitigasi; integrasikan argumen dan buat diagram arsitektur konseptual. |
 
 ## Praktik bersama - wajib dilakukan semua anggota
 

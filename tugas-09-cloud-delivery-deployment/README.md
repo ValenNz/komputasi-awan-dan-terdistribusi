@@ -44,9 +44,20 @@ Kebijakan **Level 2 (AI Assisted Idea Generation & Structuring)** berlaku - liha
 - `README.md` wajib membahas minimal satu skenario tandingan yang kalian buat sendiri (mis. "bagaimana jika instansi daerah tidak punya infrastruktur private cloud sendiri?") beserta jawabannya.
 
 
-## Bagian 1 - Rekomendasi Deployment Model (Nuevalen)
+## Bagian 1 - Rekomendasi Deployment Model (Nuevalen & Galang)
 
-### 1.1 Rekomendasi: Hybrid Cloud dengan Segmentasi Berbasis Klasifikasi Data
+### 1.1 Evaluasi Perbandingan Empat Opsi Deployment Model (Galang)
+
+Sebelum menetapkan pilihan akhir, kelompok mengevaluasi keempat model deployment cloud terhadap kebutuhan kerahasiaan data kependudukan dan pola lonjakan akses:
+
+| Opsi Deployment | Kelebihan untuk Sistem Data Kependudukan | Kekurangan / Kendala Utama | Keputusan Kelompok |
+|---|---|---|---|
+| **Public Cloud** | Kapasitas dapat bertambah cepat sesuai kuota penyedia saat lonjakan pemilu; biaya mengikuti penggunaan (OPEX) | Kendali infrastruktur fisik berada di tangan penyedia komersial/asing; risiko yurisdiksi asing dan tidak memenuhi syarat kendali penuh negara atas data inti | **Ditolak sebagai solusi tunggal** |
+| **Private Cloud** | Kendali penuh negara atas infrastruktur, cocok untuk NIK & biometrik; audit trail internal mendukung kepatuhan UU PDP | Penambahan kapasitas cepat dibatasi oleh cadangan resource internal; penambahan perangkat fisik saat lonjakan musiman memerlukan waktu pengadaan dan CAPEX besar | **Ditolak sebagai solusi tunggal** |
+| **Hybrid Cloud** | Database inti sensitif tetap di private cloud (kendali penuh negara), sedangkan beban lonjakan non-sensitif ditangani di public cloud (elastisitas); memadukan kerahasiaan + skalabilitas | Kompleksitas pengelolaan batas segmen & sinkronisasi; membutuhkan API Gateway, enkripsi/tokenisasi, dan orkestrasi lintas segmen | **Dipilih (Rekomendasi Utama)** |
+| **Community Cloud** | Infrastruktur dibagi antar instansi pemerintah (Dukcapil, Polri, Kemenkeu) dengan tata kelola dan pembagian biaya bersama | Memerlukan kesepakatan tata kelola antar lembaga yang panjang; kapasitas fisik tetap terbatas dan tidak otomatis menyelesaikan lonjakan akses publik | **Dapat menjadi pelengkap di segmen privat, bukan solusi tunggal** |
+
+### 1.2 Rekomendasi: Hybrid Cloud dengan Segmentasi Berbasis Klasifikasi Data (Nuevalen)
 
 Setelah menganalisis keempat opsi deployment model terhadap studi kasus Sistem Data Kependudukan, kelompok merekomendasikan **Hybrid Cloud** dengan segmentasi ketat berbasis klasifikasi data.
 
@@ -58,7 +69,7 @@ Setelah menganalisis keempat opsi deployment model terhadap studi kasus Sistem D
 | **Public Cloud** | Penyedia cloud komersial (dengan DC di wilayah Indonesia) | Data non-sensitif, cache, CDN, portal publik, antrian, load balancer | Menangani lonjakan akses, portal cek status, distribusi konten statis |
 | **Secure Gateway / API Gateway** | Private segment (DMZ terkontrol) | Token verifikasi, hash KYC, metadata transaksi | Titik integrasi dengan instansi eksternal (bank, kepolisian) |
 
-### 1.2 Justifikasi Berbasis Karakteristik Esensial NIST (SP 800-145)
+### 1.3 Justifikasi Berbasis Karakteristik Esensial NIST (SP 800-145)
 
 Rekomendasi ini dievaluasi terhadap lima karakteristik esensial cloud computing menurut NIST:
 
@@ -95,7 +106,7 @@ Penggunaan resource dapat diukur dan diaudit per segmen:
 - Public cloud: metering dari penyedia, dengan tag per proyek/instansi.
 - Audit trail terpusat memungkinkan verifikasi kepatuhan terhadap UU PDP.
 
-### 1.3 Pemenuhan Kebutuhan Studi Kasus
+### 1.4 Pemenuhan Kebutuhan Studi Kasus
 
 | Kebutuhan Studi Kasus | Bagaimana Hybrid Cloud Memenuhi |
 |---|---|
@@ -104,7 +115,7 @@ Penggunaan resource dapat diukur dan diaudit per segmen:
 | Menjaga layanan saat lonjakan | Kapasitas portal dapat bertambah saat pemilu atau pendaftaran sekolah. Ketersediaan verifikasi tetap bergantung pada segmen privat dan koneksi antarsegmen |
 | Infrastruktur terkendali negara | Data biometrik & NIK tidak pernah menyentuh public cloud |
 
-### 1.4 Trade-off yang Diterima
+### 1.5 Trade-off yang Diterima
 
 Hybrid cloud bukan solusi sempurna. Trade-off yang diterima:
 - **Kompleksitas operasional tinggi**: dua lingkungan, dua model keamanan, dua set alat monitoring.
@@ -115,53 +126,7 @@ Namun trade-off ini **lebih dapat diterima** daripada risiko berkurangnya kendal
 
 ---
 
-## Bagian 4 - Alternatif yang Ditolak: Public Cloud Murni (Nuevalen)
-
-Kelompok menolak **Public Cloud Murni** sebagai deployment model untuk Sistem Data Kependudukan. Berikut tiga alasan utama penolakan:
-
-### Alasan 1: Kedaulatan Data dan Yurisdiksi Hukum
-
-Data kependudukan (NIK, biometrik, alamat) adalah **aset kedaulatan negara**, bukan data komersial biasa. Jika disimpan di public cloud milik penyedia asing (AWS, GCP, Azure yang data centernya tersebar global), data tersebut tunduk pada yurisdiksi negara tempat penyedia beroperasi.
-
-- **CLOUD Act (Amerika Serikat)** memungkinkan penegak hukum AS memaksa penyedia cloud AS membuka data warga negara asing, meskipun data tersebut disimpan di luar AS.
-- **Data biometrik** (sidik jari, wajah, iris) tergolong **data pribadi spesifik** menurut UU PDP No. 27/2022 Pasal 4 ayat (2) huruf b, yang pemrosesannya memerlukan perlindungan khusus.
-- Menyerahkan data biometrik 280 juta warga negara ke entitas yang tunduk pada hukum asing adalah **risiko kedaulatan yang tidak dapat diterima**.
-
-### Alasan 2: Kendali Infrastruktur dan Kewajiban UU PDP No. 27/2022
-
-Pengendali tetap bertanggung jawab atas pemrosesan data pribadi saat menggunakan penyedia cloud. Kewajiban berikut merujuk pada [UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi](https://jdih.komdigi.go.id/produk_hukum/view/id/832/t/undangundang%20nomor%2027%20tahun%202022).
-
-- **Pasal 20 ayat (1) dan Pasal 28** mengharuskan pengendali memiliki dasar pemrosesan dan memproses data sesuai tujuannya.
-- **Pasal 35 dan Pasal 37** mengharuskan pengendali mengamankan data sesuai risiko dan mengawasi pihak yang terlibat dalam pemrosesan di bawah kendalinya.
-- **Pasal 56 ayat (2)-(4)** mengatur transfer data pribadi kepada pengendali atau prosesor di luar wilayah hukum Indonesia. Pengendali harus memastikan negara tempat penerima berkedudukan memiliki tingkat pelindungan setara atau lebih tinggi. Jika syarat itu belum terpenuhi, pengendali harus memastikan pelindungan yang memadai dan mengikat. Jika kedua syarat itu belum terpenuhi, pengendali harus memperoleh persetujuan subjek data.
-
-Studi kasus mensyaratkan infrastruktur data inti berada di bawah kendali penuh negara. Dalam public cloud murni, lokasi pemrosesan, akses administratif, dan ketersediaan jejak audit bergantung pada layanan serta pengaturan dengan penyedia. Ketergantungan ini menjadi alasan kelompok menolak public cloud untuk database inti.
-
-Pasal 57 ayat (3) menetapkan batas maksimum denda administratif sebesar 2% dari pendapatan tahunan atau penerimaan tahunan, dengan memperhitungkan variabel pelanggaran. Ketentuan pidana pada Pasal 67-68 berlaku jika unsur tindak pidananya terpenuhi.
-
-### Alasan 3: Vendor Lock-In pada Infrastruktur Kritis Negara
-
-Sistem data kependudukan adalah **infrastruktur kritis nasional** (critical national infrastructure). Jika dibangun di atas public cloud murni:
-
-- **Ketergantungan pada satu penyedia** menciptakan risiko geopolitik (sanksi, embargo, pemutusan layanan).
-- **Migrasi keluar** dari public cloud untuk data sebesar ini hampir mustahil dalam waktu singkat.
-- **Harga dapat berubah sepihak** oleh penyedia, menciptakan ketidakpastian anggaran negara jangka panjang.
-- **Kegagalan penyedia** (bangkrut, terkena sanksi internasional) dapat melumpuhkan layanan kependudukan nasional.
-
-Prinsip **digital sovereignty** mengharuskan negara mempertahankan kendali penuh atas infrastruktur data kritisnya, bukan menyerahkannya pada entitas komersial asing.
-
-### Kesimpulan Penolakan
-
-Public cloud murni **ditolak** karena:
-1. Melanggar kedaulatan data dan membuka risiko yurisdiksi asing.
-2. Tidak memenuhi syarat studi kasus agar infrastruktur data inti berada di bawah kendali penuh negara.
-3. Menciptakan vendor lock-in yang tidak dapat diterima untuk infrastruktur kritis negara.
-
-Oleh karena itu, **Hybrid Cloud** dipilih sebagai kompromi: data sensitif tetap di private cloud (kendali negara penuh), sementara beban lonjakan non-sensitif dapat memanfaatkan elastisitas public cloud tanpa membahayakan kerahasiaan data inti.
-
----
-
-## Bagian 2 - Rekomendasi Service Model per Komponen (IaaS / PaaS / SaaS) & Batas Tanggung Jawab (Haniel)
+## Bagian 2 - Rekomendasi Service Model per Komponen (IaaS / PaaS / SaaS) & Batas Tanggung Jawab (Haniel & Galang)
 
 Dalam sistem berskala nasional seperti Sistem Data Kependudukan, penggunaan satu jenis *service model* untuk seluruh bagian sistem tidak efektif. Komponen yang menyimpan data biometrik mentah membutuhkan kontrol penuh hingga ke level sistem operasi dan perangkat keras penyimpanan, sedangkan komponen antarmuka warga membutuhkan kemudahan *auto-scaling* saat terjadi lonjakan trafik.
 
@@ -198,7 +163,7 @@ Pemilihan antara IaaS, PaaS, dan SaaS pada tabel di atas didasarkan pada seberap
 
 ---
 
-## Bagian 3 - Analisis Risiko Spesifik, Mitigasi, & Kepatuhan UU PDP (Anam & Haniel)
+## Bagian 3 - Analisis Risiko Spesifik, Mitigasi, & Kepatuhan UU PDP (Rohmatul Choirul Anam & Haniel)
 
 Penggunaan arsitektur **Hybrid Cloud** untuk Sistem Data Kependudukan menimbulkan titik rawan khusus, terutama pada perbatasan antara segmen *Private Cloud* (tempat data sensitif berada) dan segmen *Public Cloud* (tempat lalu lintas publik dan lonjakan akses ditangani).
 
@@ -312,11 +277,55 @@ flowchart TB
 
 ---
 
-## Bagian 4 (Lanjutan) - Perbandingan dengan Alternatif Lain yang Ditolak: Private Cloud Murni / IaaS-Only (Galang)
+## Bagian 4 - Perbandingan dengan Alternatif yang Ditolak (Nuevalen & Galang)
+
+### 4.1 Alternatif yang Ditolak 1: Public Cloud Murni (Nuevalen)
+
+Kelompok menolak **Public Cloud Murni** sebagai deployment model untuk Sistem Data Kependudukan. Berikut tiga alasan utama penolakan:
+
+#### Alasan 1: Kedaulatan Data dan Yurisdiksi Hukum
+
+Data kependudukan (NIK, biometrik, alamat) adalah **aset kedaulatan negara**, bukan data komersial biasa. Jika disimpan di public cloud milik penyedia asing (AWS, GCP, Azure yang data centernya tersebar global), data tersebut tunduk pada yurisdiksi negara tempat penyedia beroperasi.
+
+- **CLOUD Act (Amerika Serikat)** memungkinkan penegak hukum AS memaksa penyedia cloud AS membuka data warga negara asing, meskipun data tersebut disimpan di luar AS.
+- **Data biometrik** (sidik jari, wajah, iris) tergolong **data pribadi spesifik** menurut UU PDP No. 27/2022 Pasal 4 ayat (2) huruf b, yang pemrosesannya memerlukan perlindungan khusus.
+- Menyerahkan data biometrik 280 juta warga negara ke entitas yang tunduk pada hukum asing adalah **risiko kedaulatan yang tidak dapat diterima**.
+
+#### Alasan 2: Kendali Infrastruktur dan Kewajiban UU PDP No. 27/2022
+
+Pengendali tetap bertanggung jawab atas pemrosesan data pribadi saat menggunakan penyedia cloud. Kewajiban berikut merujuk pada [UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi](https://jdih.komdigi.go.id/produk_hukum/view/id/832/t/undangundang%20nomor%2027%20tahun%202022).
+
+- **Pasal 20 ayat (1) dan Pasal 28** mengharuskan pengendali memiliki dasar pemrosesan dan memproses data sesuai tujuannya.
+- **Pasal 35 dan Pasal 37** mengharuskan pengendali mengamankan data sesuai risiko dan mengawasi pihak yang terlibat dalam pemrosesan di bawah kendalinya.
+- **Pasal 56 ayat (2)-(4)** mengatur transfer data pribadi kepada pengendali atau prosesor di luar wilayah hukum Indonesia. Pengendali harus memastikan negara tempat penerima berkedudukan memiliki tingkat pelindungan setara atau lebih tinggi. Jika syarat itu belum terpenuhi, pengendali harus memastikan pelindungan yang memadai dan mengikat. Jika kedua syarat itu belum terpenuhi, pengendali harus memperoleh persetujuan subjek data.
+
+Studi kasus mensyaratkan infrastruktur data inti berada di bawah kendali penuh negara. Dalam public cloud murni, lokasi pemrosesan, akses administratif, dan ketersediaan jejak audit bergantung pada layanan serta pengaturan dengan penyedia. Ketergantungan ini menjadi alasan kelompok menolak public cloud untuk database inti.
+
+Pasal 57 ayat (3) menetapkan batas maksimum denda administratif sebesar 2% dari pendapatan tahunan atau penerimaan tahunan, dengan memperhitungkan variabel pelanggaran. Ketentuan pidana pada Pasal 67-68 berlaku jika unsur tindak pidananya terpenuhi.
+
+#### Alasan 3: Vendor Lock-In pada Infrastruktur Kritis Negara
+
+Sistem data kependudukan adalah **infrastruktur kritis nasional** (critical national infrastructure). Jika dibangun di atas public cloud murni:
+
+- **Ketergantungan pada satu penyedia** menciptakan risiko geopolitik (sanksi, embargo, pemutusan layanan).
+- **Migrasi keluar** dari public cloud untuk data sebesar ini hampir mustahil dalam waktu singkat.
+- **Harga dapat berubah sepihak** oleh penyedia, menciptakan ketidakpastian anggaran negara jangka panjang.
+- **Kegagalan penyedia** (bangkrut, terkena sanksi internasional) dapat melumpuhkan layanan kependudukan nasional.
+
+Prinsip **digital sovereignty** mengharuskan negara mempertahankan kendali penuh atas infrastruktur data kritisnya, bukan menyerahkannya pada entitas komersial asing.
+
+#### Kesimpulan Penolakan Public Cloud Murni
+
+Public cloud murni **ditolak** karena:
+1. Melanggar kedaulatan data dan membuka risiko yurisdiksi asing.
+2. Tidak memenuhi syarat studi kasus agar infrastruktur data inti berada di bawah kendali penuh negara.
+3. Menciptakan vendor lock-in yang tidak dapat diterima untuk infrastruktur kritis negara.
+
+Oleh karena itu, **Hybrid Cloud** dipilih sebagai kompromi: data sensitif tetap di private cloud (kendali negara penuh), sementara beban lonjakan non-sensitif dapat memanfaatkan elastisitas public cloud tanpa membahayakan kerahasiaan data inti.
+
+### 4.2 Alternatif yang Ditolak 2: Private Cloud Murni / IaaS-Only (Galang)
 
 Selain menolak *Public Cloud Murni*, kelompok juga menolak penggunaan **Private Cloud Murni (khususnya jika seluruh komponen dibangun di atas IaaS-Only)** sebagai arsitektur tunggal untuk Sistem Data Kependudukan.
-
-### 4.1 Alasan Penolakan Private Cloud Murni
 
 1. **Batas Kapasitas Saat Lonjakan Musiman**
    Akses Sistem Data Kependudukan dapat meningkat tajam saat pemilu dan pendaftaran sekolah. Private cloud dapat menambah replika dengan cepat selama kumpulan sumber dayanya masih memiliki kapasitas. Jika lonjakan melampaui cadangan yang tersedia, penambahan perangkat fisik memerlukan pengadaan dan pemasangan.
@@ -325,7 +334,7 @@ Selain menolak *Public Cloud Murni*, kelompok juga menolak penggunaan **Private 
 3. **Beban Operasional Tinggi jika Menggunakan Pendekatan *IaaS-Only*:**
    Apabila seluruh komponen pendukung (seperti sistem antrian, portal web, caching, dan pengiriman notifikasi) semuanya dibangun dari nol di atas mesin virtual (IaaS), tim TI pemerintah harus mengurus *patching* sistem operasi, konfigurasi kluster *message broker*, dan penyetelan *auto-scaling* secara manual untuk setiap komponen. Hal ini memecah fokus tim keamanan pemerintah yang seharusnya diprioritaskan untuk menjaga keamanan database biometrik inti.
 
-### 4.2 Tabel Perbandingan Akhir: Hybrid Cloud (Dipilih) vs Alternatif yang Ditolak
+### 4.3 Tabel Perbandingan Akhir: Hybrid Cloud (Dipilih) vs Alternatif yang Ditolak
 
 | Aspek Evaluasi | Hybrid Cloud (Rekomendasi Kelompok) | Public Cloud Murni (Ditolak) | Private Cloud Murni / IaaS-Only (Ditolak) |
 |---|---|---|---|
@@ -336,7 +345,7 @@ Selain menolak *Public Cloud Murni*, kelompok juga menolak penggunaan **Private 
 
 ---
 
-## Bagian 5 - Analisis Skenario Tandingan / Counter-Scenario (Kelompok)
+## Bagian 5 - Analisis Skenario Tandingan / Counter-Scenario (Galang)
 
 Untuk menguji ketahanan rancangan Hybrid Cloud dan pemetaan Service Model di atas terhadap kondisi nyata di lapangan, berikut adalah analisis atas dua skenario tandingan:
 

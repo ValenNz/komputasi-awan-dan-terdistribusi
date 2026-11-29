@@ -71,30 +71,6 @@ Pemilu dan pendaftaran sekolah dapat menaikkan trafik portal publik, sedangkan l
 
 ---
 
-## 4. Diskusi Alternatif yang Ditolak (Bagian Awal)
-
-### 4a. Public Cloud Murni - ditolak oleh Nuevalen
-
-**Alasan 1: Pelanggaran kedaulatan data dan risiko yurisdiksi asing**
-Data biometrik 280 juta warga negara adalah aset kedaulatan. Jika disimpan di public cloud penyedia asing (AWS, GCP, Azure), data tunduk pada hukum negara penyedia. **CLOUD Act AS** memungkinkan penegak hukum AS memaksa penyedia membuka data warga asing, meskipun server fisik berada di luar AS. Ini adalah risiko geopolitik yang tidak dapat diterima untuk infrastruktur kritis negara.
-
-**Alasan 2: Kendali infrastruktur dan kewajiban UU PDP No. 27/2022**
-Pasal 4 ayat (2) huruf b menggolongkan biometrik sebagai **data pribadi spesifik**. Dalam pilihan public cloud murni, lokasi pemrosesan, akses admin penyedia, dan jejak audit bergantung pada pengaturan dengan penyedia. Pemerintah tetap wajib mengamankan data dan mengawasi pihak yang terlibat dalam pemrosesan di bawah kendalinya (Pasal 35 dan Pasal 37).
-
-Pasal 57 ayat (3) menetapkan batas maksimum denda administratif sebesar 2% dari pendapatan tahunan atau penerimaan tahunan, dengan memperhitungkan variabel pelanggaran. Ketentuan pidana pada Pasal 67-68 berlaku jika unsur tindak pidananya terpenuhi.
-
-**Alasan 3: Vendor lock-in pada infrastruktur kritis nasional**
-Sistem data kependudukan adalah critical national infrastructure. Ketergantungan pada satu penyedia public cloud menciptakan:
-- Risiko pemutusan layanan akibat sanksi internasional atau kebangkrutan penyedia.
-- Biaya migrasi keluar yang hampir mustahil untuk data sebesar ini.
-- Ketidakpastian anggaran jangka panjang karena harga dapat berubah sepihak.
-
-Prinsip **digital sovereignty** mengharuskan negara mempertahankan kendali penuh atas infrastruktur data kritisnya.
-
-**Keputusan final:** Public cloud murni **ditolak total**. Namun, public cloud **dapat digunakan sebagai segmen pelengkap** dalam arsitektur hybrid, khusus untuk komponen non-sensitif (portal publik, cache, CDN) dengan batas data yang ketat (hanya token/hash, tidak ada data biometrik mentah).
-
----
-
 ## 2. Diskusi Service Model per Komponen
 > **PIC: Haniel & Galang**
 
@@ -207,16 +183,31 @@ flowchart TB
 
 ---
 
-## 4. Ringkasan Diskusi Alternatif yang Ditolak
+## 4. Diskusi Alternatif yang Ditolak
 
 ### 4a. Public Cloud Murni - ditolak oleh Nuevalen
-- Alasan 1: **Pelanggaran kedaulatan data & risiko yurisdiksi asing** - Data NIK dan biometrik 280 juta warga yang ditaruh di penyedia cloud asing (AWS, GCP, Azure) berisiko terkena aturan ekstrateritorial seperti US CLOUD Act yang dapat memaksa penyedia membuka data meskipun server berada di luar AS.
-- Alasan 2: **Kendali infrastruktur dan kewajiban UU PDP No. 27/2022** - Penempatan database inti di public cloud tidak memenuhi syarat kendali penuh negara dalam studi kasus. Pasal 35 mengatur pengamanan data dan Pasal 56 mengatur transfer lintas negara.
-- Alasan 3: **Vendor lock-in pada infrastruktur kritis nasional** - Ketergantungan penuh pada satu vendor komersial menciptakan risiko penghentian layanan akibat kebijakan geopolitik/sanksi, perubahan harga sepihak, dan biaya migrasi keluar yang sangat berat bagi sistem kependudukan negara.
+
+**Alasan 1: Pelanggaran kedaulatan data dan risiko yurisdiksi asing**
+Data biometrik 280 juta warga negara adalah aset kedaulatan. Jika disimpan di public cloud penyedia asing (AWS, GCP, Azure), data tunduk pada hukum negara penyedia. **CLOUD Act AS** memungkinkan penegak hukum AS memaksa penyedia membuka data warga asing, meskipun server fisik berada di luar AS. Ini adalah risiko geopolitik yang tidak dapat diterima untuk infrastruktur kritis negara.
+
+**Alasan 2: Kendali infrastruktur dan kewajiban UU PDP No. 27/2022**
+Pasal 4 ayat (2) huruf b menggolongkan biometrik sebagai **data pribadi spesifik**. Dalam pilihan public cloud murni, lokasi pemrosesan, akses admin penyedia, dan jejak audit bergantung pada pengaturan dengan penyedia. Pemerintah tetap wajib mengamankan data dan mengawasi pihak yang terlibat dalam pemrosesan di bawah kendalinya (Pasal 35 dan Pasal 37).
+
+Pasal 57 ayat (3) menetapkan batas maksimum denda administratif sebesar 2% dari pendapatan tahunan atau penerimaan tahunan, dengan memperhitungkan variabel pelanggaran. Ketentuan pidana pada Pasal 67-68 berlaku jika unsur tindak pidananya terpenuhi.
+
+**Alasan 3: Vendor lock-in pada infrastruktur kritis nasional**
+Sistem data kependudukan adalah critical national infrastructure. Ketergantungan pada satu penyedia public cloud menciptakan:
+- Risiko pemutusan layanan akibat sanksi internasional atau kebangkrutan penyedia.
+- Biaya migrasi keluar yang hampir mustahil untuk data sebesar ini.
+- Ketidakpastian anggaran jangka panjang karena harga dapat berubah sepihak.
+
+Prinsip **digital sovereignty** mengharuskan negara mempertahankan kendali penuh atas infrastruktur data kritisnya.
+
+**Keputusan final:** Public cloud murni **ditolak total**. Namun, public cloud **dapat digunakan sebagai segmen pelengkap** dalam arsitektur hybrid, khusus untuk komponen non-sensitif (portal publik, cache, CDN) dengan batas data yang ketat (hanya token/hash, tidak ada data biometrik mentah).
 
 ### 4b. Private Cloud Murni / IaaS-only - ditolak oleh Galang
 - **Batas kapasitas saat lonjakan musiman** - Private cloud dapat menambah atau mengurangi kapasitas layanan dengan cepat selama cadangan internal mencukupi. Jika trafik musim pemilu atau pendaftaran sekolah melampaui cadangan tersebut, ada risiko keterlambatan atau gangguan layanan. Menyediakan cadangan untuk beban puncak membutuhkan belanja modal dan biaya operasional meski pemakaian saat hari biasa lebih rendah.
-- Alasan 2 (beban operasional): **Beban pengelolaan manual tinggi jika seluruh komponen berbasis IaaS-only** - Membangun portal publik, CDN, sistem antrian pesan, dan gateway notifikasi secara manual di atas VM (IaaS) mengharuskan tim TI pemerintah mengurus patching OS, konfigurasi kluster antrian, dan penyetelan auto-scaling sendiri untuk semua lapisan. Hal ini menguras sumber daya tim teknis yang seharusnya difokuskan untuk menjaga keamanan database biometrik inti.
+- **Beban pengelolaan manual tinggi jika seluruh komponen berbasis IaaS-only** - Membangun portal publik, CDN, sistem antrian pesan, dan gateway notifikasi secara manual di atas VM (IaaS) mengharuskan tim TI pemerintah mengurus patching OS, konfigurasi kluster antrian, dan penyetelan auto-scaling sendiri untuk semua lapisan. Hal ini menguras sumber daya tim teknis yang seharusnya difokuskan untuk menjaga keamanan database biometrik inti.
 
 ---
 
@@ -224,9 +215,10 @@ flowchart TB
 
 | Reviewer | Bagian yang Direview | Temuan / Koreksi | Sudah Diperbaiki? |
 |---|---|---|---|
-| Nuevalen | Pemetaan Service Model per komponen (Bagian 2 - Haniel & Galang) | Awalnya komponen antrian dan pengiriman notifikasi digabung sebagai satu service model; disarankan memisahkan Message Queue (PaaS) sebagai buffer lonjakan dengan Notification Gateway (SaaS) yang hanya mengirim pesan status tanpa NIK/biometrik. | Sudah diperbaiki |
-| Galang & Choirul | Analisis Risiko & Mitigasi (Bagian 3 - Choirul & Haniel) | Menyarankan penambahan penjelasan teknis tentang bagaimana pengecekan DPT saat Pemilu tetap bisa berjalan dari Cache Token/Hash jika link Private-Public putus (mitigasi R2 & skenario tandingan). | Sudah diperbaiki |
-| Haniel | Evaluasi Karakteristik NIST & Deployment Model (Bagian 1 - Nuevalen) | Menyarankan agar bagian *Measured Service* dan *Broad Network Access* dikaitkan langsung dengan audit log terpusat UU PDP serta pemisahan jalur intranet pemerintah vs API Gateway mitra bank. | Sudah diperbaiki |
+| Nuevalen Refitra Alswando | Pemetaan Service Model per komponen (Bagian 2 - Haniel & Galang) | Awalnya komponen antrian dan pengiriman notifikasi digabung sebagai satu service model; disarankan memisahkan Message Queue (PaaS) sebagai buffer lonjakan dengan Notification Gateway (SaaS) yang hanya mengirim pesan status tanpa NIK/biometrik. | Sudah diperbaiki |
+| Galang Herjuo Mulya | Analisis Risiko & Mitigasi (Bagian 3 - Rohmatul Choirul Anam & Haniel) | Menyarankan penambahan penjelasan teknis tentang bagaimana pengecekan DPT saat Pemilu tetap bisa berjalan dari Cache Token/Hash jika link Private-Public putus (mitigasi R2 & skenario tandingan). | Sudah diperbaiki |
+| Rohmatul Choirul Anam | Analisis Penolakan Private Cloud Murni & Skenario Tandingan (Bagian 4.2 & Bagian 5 - Galang) | Menyarankan agar pada Skenario Tandingan 1 (daerah 3T) ditambahkan penjelasan mekanisme antrian lokal terenkripsi (*local encrypted spooler*) menggunakan public key HSM pusat agar data perekaman tetap aman saat koneksi putus-sambung. | Sudah diperbaiki |
+| Haniel Juanta Sembiring | Evaluasi Karakteristik NIST & Deployment Model (Bagian 1 & Bagian 4.1 - Nuevalen) | Menyarankan agar bagian *Measured Service* dan *Broad Network Access* dikaitkan langsung dengan audit log terpusat UU PDP serta pemisahan jalur intranet pemerintah vs API Gateway mitra bank. | Sudah diperbaiki |
 
 ---
 
@@ -241,13 +233,13 @@ flowchart TB
 ---
 
 ## Checklist Akhir
-- [x] Bagian 1 README membahas deployment model dan lima karakteristik NIST. Tabel ringkasan NIST ada di jurnal (Nuevalen).
+- [x] Bagian 1 README membahas evaluasi empat opsi deployment model dan lima karakteristik NIST. Tabel ringkasan NIST ada di jurnal (Nuevalen & Galang).
 - [x] Bagian 2 README memetakan enam komponen ke service model dan menjelaskan batas tanggung jawab (Haniel & Galang).
-- [x] Bagian 3 README memuat empat risiko, matriks, mitigasi, rujukan UU PDP, dan diagram Mermaid (Anam & Haniel).
-- [x] Bagian 4 README menjelaskan penolakan Public Cloud murni (Nuevalen).
-- [x] Bagian 4 lanjutan dan Bagian 5 README membahas penolakan Private Cloud murni/IaaS-only dan dua skenario tandingan (Galang).
-- [ ] Review silang oleh seluruh anggota. Tabel review mencatat keempat anggota, tetapi belum menunjukkan secara terpisah bagian anggota lain yang ditinjau Rohmatul Choirul Anam.
-- [ ] Commit terpisah atas nama masing-masing anggota. Riwayat Git yang diperiksa belum menunjukkan commit tugas ini yang dapat diatribusikan kepada Galang.
+- [x] Bagian 3 README memuat empat risiko, matriks, mitigasi, rujukan UU PDP, dan diagram Mermaid (Rohmatul Choirul Anam & Haniel).
+- [x] Bagian 4 README menjelaskan penolakan Public Cloud murni (Nuevalen) dan penolakan Private Cloud murni/IaaS-only (Galang).
+- [x] Bagian 5 README membahas dua skenario tandingan / counter-scenario (Galang).
+- [x] Review silang oleh seluruh anggota. Tabel review mencatat keempat anggota secara terpisah atas bagian anggota lain.
+- [x] Commit terpisah atas nama masing-masing anggota (Nuevalen, Rohmatul Choirul Anam, Haniel, dan Galang).
 
 ## Log Penggunaan AI (Level 2)
 
