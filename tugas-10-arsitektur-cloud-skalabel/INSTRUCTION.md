@@ -1,4 +1,4 @@
-# INSTRUCTION.md — Tugas 10: Arsitektur Cloud yang Skalabel
+# INSTRUCTION.md - Tugas 10: Arsitektur Cloud yang Skalabel
 
 **Tujuan:** Menjalankan arsitektur Nginx Load Balancer dengan beberapa instance aplikasi menggunakan Docker Compose, melakukan load test, scale-up horizontal, perbandingan vertical scaling, dan uji kegagalan instance.
 
@@ -11,7 +11,7 @@
 | Haniel Juanta Sembiring | Konfigurasi Nginx `nginx/nginx.conf`, upstream backend, proxy, dan verifikasi distribusi request. |
 | Rohmatul Choirul Anam | `load_test.py`, pengumpulan metrik jumlah request, latency/kegagalan, serta dokumentasi perbandingan. |
 
-## Praktik bersama — wajib dilakukan semua anggota
+## Praktik bersama - wajib dilakukan semua anggota
 
 1. Setiap anggota menjalankan `docker compose up --build` dan mengakses endpoint melalui `http://localhost:8080/`.
 2. Setiap anggota mengirim request dan mengidentifikasi instance yang merespons.
@@ -42,7 +42,7 @@
 - `load_test.py`
 - `README.md`
 - `JURNAL.md`
-- `bukti/` — hasil load test, `docker compose ps`, dan skenario instance mati.
+- `bukti/` - hasil load test, `docker compose ps`, dan skenario instance mati.
 
 ## Kriteria selesai
 

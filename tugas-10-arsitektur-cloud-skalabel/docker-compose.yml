@@ -36,7 +36,9 @@ services:
           cpus: "0.50"
           memory: 256M
 
-  # Simulasi scale-up horizontal (Langkah 5): penambahan instance ke-4 (app4)
+  # TODO: jika kalian melakukan simulasi scale-up (langkah 5 di README),
+  # tambahkan service "app4" di sini dengan pola yang sama, lalu tambahkan
+  # "server app4:8000;" ke upstream block di nginx/nginx.conf.
   app4:
     build: ./app
     container_name: ticketgo-app4
