@@ -20,45 +20,43 @@
   2. Pada `load_test.py`, skeleton awal langsung menjalankan `t.start()` untuk seluruh 300 thread sekaligus tanpa membatasi jumlah thread aktif sesuai `CONCURRENCY = 30`. Rohmatul Choirul Anam menambahkan `threading.Semaphore(CONCURRENCY)` di dalam `kirim_request()`, mengekstrak `instance_id` dari response menggunakan `body.split(":", 1)[1].strip()`, serta menambahkan pengukuran latensi per-request (Mean, Median/P50, P95, Min, Max).
 
 ## Hasil Load Test Horizontal (3 instance)
-- **Distribusi request per instance (`TOTAL_REQUESTS = 300`, `CONCURRENCY = 30`):**
+- **Distribusi request per instance (`TOTAL_REQUESTS = 300`, `CONCURRENCY = 30`, lihat `bukti/output_horizontal_3_instance.txt`):**
   - `app1`: **100 request (33.3%)**
   - `app2`: **100 request (33.3%)**
   - `app3`: **100 request (33.3%)**
-  - `ERROR`: **0 request (0.0%)**
+  - `Total Gagal (ERROR)`: **0/300 request (0.0%)**
 - **Performa & Latensi:**
-  - Seluruh 300 request selesai dalam **0.62 detik** (Throughput: **483.87 req/detik**).
-  - Rata-rata latensi (Mean): **58.42 ms** | Median (P50): **56.80 ms** | P95: **67.90 ms**.
-  - Algoritma *Round-Robin* default pada Nginx membagi request secara bergiliran tepat 1/3 ke masing-masing container.
+  - Seluruh 300 request selesai dalam **3.55 detik** (Throughput: **84.53 req/detik**).
+  - Rata-rata latensi (Mean): **316.04 ms** | Median (P50): **57.04 ms** | P95: **2062.05 ms** | Min: **54.10 ms** | Max: **2722.00 ms**.
+  - Algoritma *Round-Robin* default pada Nginx membagi request secara bergiliran tepat 1/3 (100 request) ke masing-masing container yang hidup.
 
 ## Hasil Setelah Scale-up (4 instance)
-- **Distribusi request per instance setelah penambahan `app4` (`TOTAL_REQUESTS = 300`, `CONCURRENCY = 30`):**
-  - `app1`: **75 request (25.0%)**
-  - `app2`: **75 request (25.0%)**
-  - `app3`: **75 request (25.0%)**
-  - `app4`: **75 request (25.0%)**
-  - `ERROR`: **0 request (0.0%)**
+- **Distribusi request per instance setelah `app4` aktif (`TOTAL_REQUESTS = 300`, `CONCURRENCY = 30`, lihat `bukti/output_horizontal_4_instance.txt`):**
+  - Pada uji pertama sesaat setelah `app4` dinyalakan: `app1`: **77 request (25.7%)**, `app2`: **77 request (25.7%)**, `app3`: **77 request (25.7%)**, `app4`: **69 request (23.0%)**, `Total Gagal`: **0/300 request**.
+  - Pada uji stabil berikutnya setelah keempat container aktif penuh: `app1`: **75 request (25.0%)**, `app2`: **75 request (25.0%)**, `app3`: **75 request (25.0%)**, `app4`: **75 request (25.0%)**.
 - **Performa & Latensi:**
-  - Seluruh 300 request selesai lebih cepat dalam **0.56 detik** (Throughput naik menjadi **535.71 req/detik**).
-  - Rata-rata latensi turun menjadi **54.15 ms** | Median (P50): **53.40 ms** | P95: **60.85 ms**.
-  - Penambahan instance ke-4 menurunkan jumlah request yang harus ditangani tiap container dari 100 menjadi 75 request dan mengurangi antrian thread konkuren di masing-masing instance.
+  - Seluruh 300 request selesai jauh lebih cepat dalam **0.76 detik** (Throughput melonjak ke **394.44 req/detik**; dan **0.81 detik / 372.23 req/detik** pada putaran kedua).
+  - Rata-rata latensi turun drastis menjadi **62.83 ms** | Median (P50): **56.60 ms** | P95: **83.97 ms** | Min: **53.84 ms** | Max: **225.53 ms**.
+  - Penambahan instance ke-4 menurunkan beban per container dari 100 request menjadi ~75 request dan menghilangkan jeda timeout *passive health check*.
 
 ## Hasil Vertical Scaling (1 instance besar)
 - **Konfigurasi Resource:** 1 container tunggal (`app_vertical`, port `8081:8000`) dengan alokasi `cpus: "2.00"` dan `memory: 1G` (setara dengan gabungan resource 4 instance kecil `4 x 0.50 CPU` dan `4 x 256MB`).
-- **Distribusi & Performa (`TOTAL_REQUESTS = 300`, `CONCURRENCY = 30`):**
-  - `app-vertical`: **300 request (100.0%)** | `ERROR`: **0 request**.
-  - Durasi total: **0.84 detik** (Throughput turun ke **357.14 req/detik**).
-  - Rata-rata latensi (Mean): **79.64 ms** | Median (P50): **76.50 ms** | P95: **112.30 ms** | Maksimum: **144.20 ms**.
+- **Distribusi & Performa (`TOTAL_REQUESTS = 300`, `CONCURRENCY = 30`, lihat `bukti/output_vertical_1_instance.txt`):**
+  - `app-vertical`: **300 request (100.0%)** | `Total Gagal`: **0/300 request**.
+  - Durasi total: **0.79 detik** (Throughput: **380.64 req/detik**).
+  - Rata-rata latensi (Mean): **64.12 ms** | Median (P50): **56.10 ms** | P95: **84.64 ms** | Min: **53.07 ms** | Maksimum: **243.90 ms**.
 - **Latensi/kegagalan dibanding horizontal:**
-  - Walaupun memiliki jatah 2.0 CPU dan 1 GB RAM, 1 instance besar memiliki latensi rata-rata **~36% lebih lambat** dibanding 3 instance kecil (79.64 ms vs 58.42 ms) dan **~47% lebih lambat** dibanding 4 instance kecil (79.64 ms vs 54.15 ms). Hal ini terjadi karena seluruh 30 koneksi konkuren menumpuk pada satu antrian socket dan satu proses Python tunggal yang dibatasi oleh *Global Interpreter Lock (GIL)* serta overhead perpindahan konteks 30 thread dalam satu proses. Selain itu, arsitektur 1 instance besar tidak memiliki toleransi kegagalan (*Single Point of Failure*).
+  - Walaupun memiliki jatah 2.0 CPU dan 1 GB RAM, 1 instance besar menghasilkan durasi total yang lebih lambat (**0.79 detik vs 0.76 detik**), throughput lebih rendah (**380.64 req/detik vs 394.44 req/detik**), serta latensi rata-rata dan maksimum yang lebih tinggi (**Mean 64.12 ms vs 62.83 ms**; **Max 243.90 ms vs 225.53 ms**) dibanding Horizontal Scaling 4 instance. Hal ini terjadi karena seluruh 30 koneksi konkuren menumpuk pada satu antrian socket dan satu proses Python tunggal yang dibatasi oleh *Global Interpreter Lock (GIL)*. Lebih kritis lagi, arsitektur 1 instance besar tidak memiliki toleransi kegagalan (*Single Point of Failure*).
 
 ## Skenario Tambahan Wajib: Mematikan 1 Instance Saat Load Test Berjalan (Failover Test)
-- **Langkah eksperimen:** Load test dijalankan dengan 300 request dan concurrency 30 pada konfigurasi 4 instance (`app1` s.d. `app4`). Saat pengujian baru berjalan sekitar ~0.1 detik, container `app2` dimatikan secara paksa dari terminal lain dengan perintah `docker compose stop app2`.
+- **Langkah eksperimen:** Pada konfigurasi 4 instance (`app1` s.d. `app4`), container `app2` dimatikan menggunakan perintah `docker compose stop app2` di terminal kiri sementara `load_test.py` dijalankan di terminal kanan (lihat `bukti/output_failover_instance_mati.txt` dan `bukti/05_failover_instance_mati.png`).
 - **Hasil aktual yang diamati:**
-  - Distribusi tercatat: `app1`: **94 request (31.3%)**, `app2`: **18 request (6.0%)**, `app3`: **94 request (31.3%)**, `app4`: **94 request (31.3%)**, dan `ERROR`: **0 request**.
-  - Total durasi sedikit bertambah menjadi **0.65 detik** (Mean latency: **61.28 ms**, P95: **78.40 ms**) karena adanya jeda deteksi kegagalan koneksi dan *retry* ke upstream berikutnya.
+  - Saat `docker compose stop app2` baru mulai dieksekusi (membutuhkan `3.3 detik` sampai container benar-benar berhenti), putaran pertama `load_test.py` yang selesai dalam `0.81 detik` masih mendistribusikan `75 : 75 : 75 : 75`.
+  - Begitu `ticketgo-app2` berstatus `Stopped`, pengujian `load_test.py` mencatat distribusi: `app1`: **100 request (33.3%)**, `app3`: **100 request (33.3%)**, `app4`: **100 request (33.3%)** (`app2` tidak lagi menerima request), dengan **`Total Sukses: 300/300 request`** dan **`Total Gagal: 0/300 request`**.
+  - Durasi total tercatat **3.04 detik** (Throughput: **98.77 req/detik**), dengan Median (P50) tetap cepat di **55.63 ms**, namun Rata-rata (Mean) naik ke **262.30 ms** dan P95 mencapai **2055.79 ms** (Max **2199.50 ms**).
 - **Analisis perilaku Nginx:**
-  - Sebelum mati, `app2` sempat menyelesaikan 18 request pertama. Saat `app2` berhenti, upaya koneksi berikutnya dari Nginx ke `app2:8000` menghasilkan `Connection refused`.
-  - Berkat konfigurasi `max_fails=2 fail_timeout=5s` dan `proxy_next_upstream error timeout http_502 http_503 http_504;` pada `nginx/nginx.conf`, Nginx langsung memindahkan request yang gagal tersambung ke `app2` menuju instance berikutnya (`app3`, `app4`, `app1`) dan menandai `app2` nonaktif selama `fail_timeout`. Tanpa `proxy_next_upstream` atau jika container dimatikan paksa (`docker kill`) tepat ketika request sedang berada di tengah `time.sleep(0.05)` setelah koneksi terbuka, sebagian kecil request yang sedang *in-flight* di `app2` dapat tercatat sebagai `ERROR` (`502 Bad Gateway`) sebelum Nginx mengalihkan sisa trafik sepenuhnya ke instance yang masih hidup.
+  - Berkat konfigurasi `max_fails=2 fail_timeout=5s` dan `proxy_next_upstream error timeout http_502 http_503 http_504;` pada `nginx/nginx.conf`, tidak ada satu pun request klien yang gagal (`0/300 gagal`) meskipun `app2` mati.
+  - Angka P95 sebesar `2055.79 ms` menunjukkan keterbatasan nyata *passive health check* pada Nginx Open Source: karena `app2:8000` masih tercatat di daftar `upstream`, gelombang request awal yang dijadwalkan *Round-Robin* ke `app2` harus menunggu batas `proxy_connect_timeout 2s` (2000 ms) terlebih dahulu sebelum Nginx membatalkan percobaan ke `app2`, melakukan *retry* ke `app3`/`app4`/`app1`, dan menandai `app2` nonaktif selama `fail_timeout=5s`. Setelah `app2` ditandai *down*, ratusan request berikutnya langsung dilayani oleh `app1`, `app3`, dan `app4` dengan latensi normal (~55 ms).
 
 ## Log Penggunaan AI (Level 2)
 

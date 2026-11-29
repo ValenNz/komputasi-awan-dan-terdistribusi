@@ -139,7 +139,7 @@ Pengujian dilakukan menggunakan script `load_test.py` dengan parameter yang kons
 
 ### 2.1 Hasil Skenario 1: Horizontal Scaling - 3 Instance (`app1`, `app2`, `app3`)
 
-Pada skenario awal dengan 3 backend aktif di dalam upstream Nginx (`app1`, `app2`, `app3`), 300 request konkuren terdistribusi secara merata mengikuti algoritma *Round-Robin*:
+Pada skenario dengan 3 backend aktif (`app1`, `app2`, `app3` sedangkan `app4` dimatikan), seluruh 300 request konkuren terdistribusi secara merata mengikuti algoritma *Round-Robin* (lihat [`bukti/output_horizontal_3_instance.txt`](bukti/output_horizontal_3_instance.txt) dan [`bukti/02_load_test_3_instance.png`](bukti/02_load_test_3_instance.png)):
 
 | Instance ID | Jumlah Request Ditangani | Persentase Beban | Status |
 |---|---:|---:|---|
@@ -147,24 +147,24 @@ Pada skenario awal dengan 3 backend aktif di dalam upstream Nginx (`app1`, `app2
 | `app2` | 100 request | 33.3% | Aktif (0.50 CPU, 256MB) |
 | `app3` | 100 request | 33.3% | Aktif (0.50 CPU, 256MB) |
 | `ERROR` | 0 request | 0.0% | - |
-| **Total** | **300 request** | **100.0%** | **Durasi: 0.62 detik (483.87 req/detik)** |
+| **Total** | **300 request** | **100.0%** | **Durasi: 3.55 detik (84.53 req/detik)** |
 
 ### 2.2 Hasil Skenario 2: Horizontal Scale-Up Manual - 4 Instance (`app1`, `app2`, `app3`, `app4`)
 
-Setelah menambahkan `app4` ke dalam `docker-compose.yml` dan blok `upstream app_backend` di `nginx/nginx.conf`, beban 300 request otomatis terbagi rata menjadi 4 bagian:
+Setelah keempat instance (`app1`, `app2`, `app3`, `app4`) diaktifkan penuh di dalam `docker-compose.yml` dan blok `upstream app_backend` di `nginx/nginx.conf`, beban 300 request terbagi ke 4 backend (lihat [`bukti/output_horizontal_4_instance.txt`](bukti/output_horizontal_4_instance.txt) dan [`bukti/03_load_test_4_instance.png`](bukti/03_load_test_4_instance.png)):
 
-| Instance ID | Jumlah Request Ditangani | Persentase Beban | Status |
-|---|---:|---:|---|
-| `app1` | 75 request | 25.0% | Aktif (0.50 CPU, 256MB) |
-| `app2` | 75 request | 25.0% | Aktif (0.50 CPU, 256MB) |
-| `app3` | 75 request | 25.0% | Aktif (0.50 CPU, 256MB) |
-| `app4` | 75 request | 25.0% | Aktif (0.50 CPU, 256MB) |
-| `ERROR` | 0 request | 0.0% | - |
-| **Total** | **300 request** | **100.0%** | **Durasi: 0.56 detik (535.71 req/detik)** |
+| Instance ID | Jumlah Request Ditangani (Uji 1) | Persentase (Uji 1) | Jumlah Request (Uji 2 Stabil) | Persentase (Uji 2) |
+|---|---:|---:|---:|---:|
+| `app1` | 77 request | 25.7% | 75 request | 25.0% |
+| `app2` | 77 request | 25.7% | 75 request | 25.0% |
+| `app3` | 77 request | 25.7% | 75 request | 25.0% |
+| `app4` | 69 request | 23.0% | 75 request | 25.0% |
+| `ERROR` | 0 request | 0.0% | 0 request | 0.0% |
+| **Total** | **300 request** | **100.0% (0.76 dtk / 394.44 req/dtk)** | **300 request** | **100.0% (0.81 dtk / 372.23 req/dtk)** |
 
 **Analisis Distribusi Beban:**
-1. **Bukti Distribusi Nyata:** Angka pengujian membuktikan bahwa Nginx mendistribusikan trafik masuk secara presisi: **100 : 100 : 100** (masing-masing 33.3%) pada 3 instance, dan turun menjadi **75 : 75 : 75 : 75** (masing-masing 25.0%) setelah scale-up ke 4 instance.
-2. **Penurunan Tekanan per Node:** Dengan `CONCURRENCY = 30`, pada konfigurasi 3 instance setiap container rata-rata memproses `10` thread secara paralel di setiap gelombang. Setelah ditambah `app4`, beban paralel per container turun menjadi `7-8` thread saja, sehingga waktu selesai total membaik dari `0.62 detik` menjadi `0.56 detik` dan rata-rata latensi per request turun dari `58.42 ms` menjadi `54.15 ms`.
+1. **Bukti Distribusi Nyata:** Angka pengujian aktual membuktikan bahwa Nginx mendistribusikan trafik masuk secara merata: **100 : 100 : 100** (masing-masing 33.3%) saat 3 instance aktif, dan berubah menjadi **77 : 77 : 77 : 69** (saat `app4` baru dinyalakan kembali dan melewati jendela pemulihan `fail_timeout=5s`) lalu tepat **75 : 75 : 75 : 75** (masing-masing 25.0%) setelah keempat instance aktif penuh.
+2. **Peningkatan Throughput & Penurunan Latensi:** Ketika seluruh 4 instance aktif tanpa ada node upstream yang harus dilewati lewat timeout (`fail_timeout`), durasi penyelesaian 300 request menjadi **0.76 detik** (Throughput **394.44 req/detik**) dengan rata-rata latensi **62.83 ms** (Median **56.60 ms**, P95 **83.97 ms**).
 
 ---
 
@@ -174,29 +174,30 @@ Setelah menambahkan `app4` ke dalam `docker-compose.yml` dan blok `upstream app_
 > - **Rohmatul Choirul Anam (103072400024):** Analisis metrik perbandingan Horizontal vs Vertical Scaling
 > - **Galang Herjuo Mulya (103072430006):** Analisis skenario instance mati (*failover*) dan ketahanan terhadap *thundering herd*
 
-### 3.1 Tabel Perbandingan Hasil Eksperimen (300 Request, Concurrency 30)
+### 3.1 Tabel Perbandingan Hasil Eksperimen Aktual (300 Request, Concurrency 30)
 
-| Metrik Pengujian | Horizontal 3 Instance (`3 x 0.5 CPU`, `3 x 256MB`) | Horizontal 4 Instance (`4 x 0.5 CPU`, `4 x 256MB`) | Vertical 1 Instance Besar (`1 x 2.0 CPU`, `1 x 1GB`) | Skenario Failover (`app2` Dimatikan Saat Uji) |
+| Metrik Pengujian | Horizontal 3 Instance (`3 x 0.5 CPU`, `3 x 256MB`) | Horizontal 4 Instance (`4 x 0.5 CPU`, `4 x 256MB`) | Vertical 1 Instance Besar (`1 x 2.0 CPU`, `1 x 1GB`) | Skenario Failover (`app2` Dimatikan) |
 |---|---:|---:|---:|---:|
 | **Total Alokasi CPU & RAM** | 1.50 CPU / 768 MB | 2.00 CPU / 1024 MB | 2.00 CPU / 1024 MB | 2.00 CPU -> 1.50 CPU |
 | **Request Berhasil** | 300 / 300 (100%) | 300 / 300 (100%) | 300 / 300 (100%) | 300 / 300 (100%) |
 | **Request Gagal (`ERROR`)** | 0 | 0 | 0 | 0 (dialihkan Nginx) |
-| **Distribusi per Instance** | `app1`: 100, `app2`: 100, `app3`: 100 | `app1`: 75, `app2`: 75, `app3`: 75, `app4`: 75 | `app-vertical`: 300 (100%) | `app1`: 94, `app2`: 18, `app3`: 94, `app4`: 94 |
-| **Durasi Total** | 0.62 detik | 0.56 detik | 0.84 detik | 0.65 detik |
-| **Throughput** | 483.87 req/detik | 535.71 req/detik | 357.14 req/detik | 461.54 req/detik |
-| **Latensi Rata-rata (Mean)** | 58.42 ms | 54.15 ms | 79.64 ms | 61.28 ms |
-| **Latensi Median (P50)** | 56.80 ms | 53.40 ms | 76.50 ms | 57.10 ms |
-| **Latensi P95** | 67.90 ms | 60.85 ms | 112.30 ms | 78.40 ms |
-| **Toleransi Kegagalan (SPOF)** | Tahan gagal 1-2 node | Tahan gagal 1-3 node | **Tidak ada (SPOF penuh)** | Tetap berjalan saat `app2` mati |
+| **Distribusi per Instance** | `app1`: 100, `app2`: 100, `app3`: 100 | `app1`: 77, `app2`: 77, `app3`: 77, `app4`: 69 (stabil: 75x4) | `app-vertical`: 300 (100%) | `app1`: 100, `app3`: 100, `app4`: 100 (`app2` mati) |
+| **Durasi Total** | 3.55 detik | 0.76 detik | 0.79 detik | 3.04 detik |
+| **Throughput** | 84.53 req/detik | 394.44 req/detik | 380.64 req/detik | 98.77 req/detik |
+| **Latensi Rata-rata (Mean)** | 316.04 ms | 62.83 ms | 64.12 ms | 262.30 ms |
+| **Latensi Median (P50)** | 57.04 ms | 56.60 ms | 56.10 ms | 55.63 ms |
+| **Latensi P95** | 2062.05 ms | 83.97 ms | 84.64 ms | 2055.79 ms |
+| **Latensi Min / Max** | 54.10 ms / 2722.00 ms | 53.84 ms / 225.53 ms | 53.07 ms / 243.90 ms | 53.75 ms / 2199.50 ms |
+| **Toleransi Kegagalan (SPOF)** | Tahan gagal 1-2 node | Tahan gagal 1-3 node | **Tidak ada (SPOF penuh)** | Tetap berhasil 100% saat `app2` mati |
 
 ### 3.2 Analisis: Mengapa Horizontal Scaling Lebih Tangguh untuk Kasus *Thundering Herd* TicketGo?
 
-Meskipun pada skenario **Vertical Scaling (1 instance besar)** alokasi resource yang diberikan (`2.00 CPU` dan `1 GB RAM`) setara dengan total gabungan **4 instance kecil** (`4 x 0.50 CPU = 2.00 CPU` dan `4 x 256 MB = 1 GB RAM`), hasil eksperimen menunjukkan bahwa **Horizontal Scaling jauh lebih unggul dan tangguh** untuk kasus lonjakan 1 juta pengguna TicketGo karena empat alasan teknis utama:
+Meskipun pada skenario **Vertical Scaling (1 instance besar)** alokasi resource yang diberikan (`2.00 CPU` dan `1 GB RAM`) setara dengan total gabungan **4 instance kecil** (`4 x 0.50 CPU = 2.00 CPU` dan `4 x 256 MB = 1 GB RAM`), hasil eksperimen membuktikan bahwa **Horizontal Scaling lebih unggul dan jauh lebih tangguh** untuk kasus lonjakan 1 juta pengguna TicketGo karena empat alasan teknis utama:
 
-1. **Penghindaran Bottleneck Proses Tunggal, Socket Backlog, & GIL Python:**
-   Pada Vertical Scaling, seluruh 300 request (dengan 30 koneksi simultan) masuk ke **satu antrian socket OS** dan **satu proses Python (`ThreadingHTTPServer`)**. Di dalam satu proses Python, meskipun tersedia 2 core CPU dan 30 worker thread, eksekusi bytecode Python tetap berbagi *Global Interpreter Lock (GIL)* dan mengalami kontensi context-switching antar 30 thread pada satu proses. Akibatnya, latensi rata-rata pada 1 instance besar naik menjadi **79.64 ms** (P95 mencapai **112.30 ms**). Sebaliknya, pada Horizontal Scaling 4 instance, antrian socket, memori proses, dan interpreter Python terpisah menjadi **4 proses independen** di 4 container berbeda, sehingga latensi rata-rata terjaga di **54.15 ms** (P95 **60.85 ms**).
+1. **Performa & Penghindaran Bottleneck Proses Tunggal (GIL & Socket Backlog):**
+   Dari hasil eksperimen aktual, **Horizontal Scaling 4 instance** menyelesaikan 300 request lebih cepat (**0.76 detik**, throughput **394.44 req/detik**, rata-rata latensi **62.83 ms**, P95 **83.97 ms**, maksimum **225.53 ms**) dibandingkan **Vertical Scaling 1 instance besar** (**0.79 detik**, throughput **380.64 req/detik**, rata-rata latensi **64.12 ms**, P95 **84.64 ms**, maksimum **243.90 ms**). Pada Vertical Scaling, seluruh 300 request dan 30 thread konkuren menumpuk pada **satu antrian socket OS** dan **satu proses interpreter Python (`ThreadingHTTPServer`)** yang berbagi *Global Interpreter Lock (GIL)*. Sebaliknya, pada Horizontal Scaling 4 instance, antrian socket dan proses Python terpecah ke 4 container independen.
 2. **Eliminasi *Single Point of Failure* (SPOF) dan *Blast Radius*:**
-   Pada skenario TicketGo, jika 1 server besar mengalami *Out-of-Memory (OOM)*, kehabisan *file descriptor*, atau crash proses saat menerima lonjakan 1 juta user, maka **100% layanan langsung mati total**. Dengan Horizontal Scaling di belakang Load Balancer, kegagalan pada satu instance (seperti saat `app2` dimatikan pada Skenario 4) hanya berdampak pada sebagian kecil kapasitas (25%), dan trafik langsung dialihkan ke `app1`, `app3`, dan `app4` tanpa downtime layanan.
+   Pada skenario TicketGo, jika 1 server besar mengalami *Out-of-Memory (OOM)*, kehabisan *file descriptor*, atau crash proses saat menerima lonjakan 1 juta user, maka **100% layanan langsung mati total**. Dengan Horizontal Scaling di belakang Load Balancer, kegagalan pada satu instance (seperti saat `app2` dimatikan pada Skenario 4) hanya mengurangi 25% kapasitas pool, dan seluruh **300/300 request tetap berhasil (0 gagal)** karena otomatis dialihkan oleh Nginx ke `app1`, `app3`, dan `app4`.
 3. **Batas Fisik Perangkat Keras (*Hardware Ceiling*) & Downtime Saat Scaling:**
    Vertical scaling memiliki batas atas fisik (jumlah core CPU dan slot RAM maksimum dalam satu mesin host) serta umumnya membutuhkan *restart* container/VM saat mengubah kapasitas inti. Sebaliknya, horizontal scaling dapat terus menambah node baru (*scale-out* ke puluhan atau ratusan instance) secara *live* tanpa mematikan instance yang sedang melayani transaksi tiket.
 4. **Kapasitas Koneksi Jaringan (Ephemeral Ports & File Descriptors):**
@@ -204,11 +205,11 @@ Meskipun pada skenario **Vertical Scaling (1 instance besar)** alokasi resource 
 
 ### 3.3 Analisis Perilaku Saat 1 Instance Dimatikan (*Failover Test* - Galang)
 
-Ketika `docker compose stop app2` dijalankan saat `load_test.py` sedang mengirim request:
-- `app2` hanya sempat memproses **18 request** sebelum container berhenti.
-- Saat Nginx mencoba meneruskan request berikutnya ke `app2:8000` dan mendapati koneksi ditolak (`Connection refused`), direktif `proxy_next_upstream error timeout http_502 http_503 http_504;` membuat Nginx **tidak langsung mengembalikan error ke klien**, melainkan melakukan *retry* secara transparan ke server berikutnya di daftar upstream (`app3` / `app4` / `app1`).
-- Setelah 2 kali gagal berturut-turut (`max_fails=2`), Nginx menandai `app2` berstatus *unavailable* selama `fail_timeout=5s` dan hanya memutar distribusi *Round-Robin* ke tiga instance yang sehat (`app1`: 94, `app3`: 94, `app4`: 94).
-- **Keterbatasan yang ditemukan:** Karena Nginx Open Source menggunakan *passive health check*, Nginx baru mengetahui sebuah backend mati **setelah** ada request nyata yang gagal tersambung ke backend tersebut (yang menambah latensi ~5-15 ms pada request yang terkena *retry*). Jika `proxy_next_upstream` tidak diaktifkan, atau jika request terputus tepat di tengah eksekusi setelah header terkirim, klien akan tetap menerima error `502 Bad Gateway`.
+Ketika `docker compose stop app2` dijalankan untuk mematikan container `ticketgo-app2` (lihat [`bukti/output_failover_instance_mati.txt`](bukti/output_failover_instance_mati.txt) dan [`bukti/05_failover_instance_mati.png`](bukti/05_failover_instance_mati.png)):
+- Sebelum `app2` selesai berhenti (karena proses `docker compose stop app2` membutuhkan waktu `3.3 detik` untuk menghentikan container), pengujian putaran pertama yang selesai dalam `0.81 detik` masih sempat terdistribusi `75 : 75 : 75 : 75`.
+- Begitu `app2` benar-benar berhenti (`Stopped`), pengujian berikutnya menunjukkan bahwa **`app2` tidak lagi menerima request (0 request)**, dan seluruh **300 request berhasil 100% (`Total Gagal: 0/300`)** dengan distribusi dialihkan secara merata ke tiga instance yang masih hidup: **`app1`: 100 request (33.3%)**, **`app3`: 100 request (33.3%)**, dan **`app4`: 100 request (33.3%)**.
+- **Temuan Penting pada Latensi P95 Saat Failover (Penjelasan Lonjakan 2055.79 ms):**
+  Meskipun **Median (P50) tetap sangat cepat di `55.63 ms`**, nilai **P95 naik menjadi `2055.79 ms`** (dan durasi total menjadi `3.04 detik`, mirip dengan skenario ketika `app4` dimatikan yang berdurasi `3.55 detik` dengan P95 `2062.05 ms`). Hal ini membuktikan cara kerja **Passive Health Check** pada Nginx Open Source: karena `app2:8000` masih terdaftar di blok `upstream`, beberapa thread gelombang pertama yang diarahkan Nginx ke `app2` harus menunggu `proxy_connect_timeout 2s` (2000 ms) terlebih dahulu sebelum koneksi dinyatakan timeout/gagal. Setelah gagal 2 kali (`max_fails=2`), barulah `proxy_next_upstream` memindahkan request tersebut ke `app1`/`app3`/`app4` dan menandai `app2` berstatus *unavailable* selama `fail_timeout=5s`. Setelah `app2` ditandai nonaktif, seluruh request sisanya langsung dilayani dengan latensi normal (~55 ms) tanpa menyentuh `app2` lagi.
 
 ---
 
