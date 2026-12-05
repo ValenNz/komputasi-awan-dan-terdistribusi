@@ -1,4 +1,4 @@
-# INSTRUCTION.md — Tugas 11: Implementasi IaaS
+# INSTRUCTION.md - Tugas 11: Implementasi IaaS
 
 **Tujuan:** Membuat simulasi server Linux kustom menggunakan Dockerfile, menjalankan otomasi perusahaan melalui Bash, dan membuktikan otomasi benar-benar berjalan di container.
 
@@ -6,12 +6,12 @@
 
 | Anggota | Fokus utama / deliverable |
 |---|---|
-| Nuevalen Refitra Alswanado | Desain Dockerfile berbasis base image OS penuh, instalasi paket, dan konfigurasi startup container. |
+| Nuevalen Refitra Alswando | Desain Dockerfile berbasis base image OS penuh, instalasi paket, dan konfigurasi startup container. |
 | Galang Herjuo Mulya | Implementasi serta pengujian `provision.sh` untuk skenario backup otomatis. |
 | Haniel Juanta Sembiring | Implementasi serta pengujian alternatif otomasi log rotation/cleanup atau health check; pilih satu skenario yang berbeda dari anggota kedua. |
 | Rohmatul Choirul Anam | Integrasi Dockerfile dan script, uji end-to-end, kumpulkan bukti, serta analisis IaaS dan perbedaan container vs VM. |
 
-## Praktik bersama — wajib dilakukan semua anggota
+## Praktik bersama - wajib dilakukan semua anggota
 
 1. Setiap anggota membangun image Docker dari source kelompok.
 2. Setiap anggota menjalankan container dan mengamati proses startup.
@@ -38,7 +38,7 @@
 - `provision.sh`
 - `README.md`
 - `JURNAL.md`
-- `bukti/` — screenshot/log bukti otomasi.
+- `bukti/` - screenshot/log bukti otomasi.
 
 ## Kriteria selesai
 
@@ -61,7 +61,7 @@ Image berhasil dibangun, container berjalan, otomasi terbukti menghasilkan efek,
 
 | Nama | NIM |
 |---|---|
-| Nuevalen Refitra Alswanado | 103072430008 |
+| Nuevalen Refitra Alswando | 103072430008 |
 | Galang Herjuo Mulya | 103072430006 |
 | Haniel Juanta Sembiring | 103072400145 |
 | Rohmatul Choirul Anam | 103072400024 |

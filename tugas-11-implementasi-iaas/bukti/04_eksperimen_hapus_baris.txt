@@ -6,7 +6,7 @@ Image: foodgo-custom-vm (ubuntu:22.04)
 1) EKSPERIMEN 1: Menghapus baris `exec tail -n 0 -f "$LOG_FILE"`
 ------------------------------------------------------------
 Perintah:
-  docker run --name exp1-test -v ".../prov_exp1.sh:/opt/provision/provision.sh:ro" foodgo-custom-vm
+  docker run --name exp1-test -v "${PWD}/prov_exp1.sh:/opt/provision/provision.sh:ro" foodgo-custom-vm
   docker ps -a --filter "name=exp1-test" --format "Name={{.Names}} | Status={{.Status}}"
 
 Output:
@@ -33,7 +33,7 @@ Kesimpulan Eksperimen 1:
 2) EKSPERIMEN 2: Menghapus baris `service cron start`
 ------------------------------------------------------------
 Perintah:
-  docker run -d --name exp2-test -v ".../prov_exp2.sh:/opt/provision/provision.sh:ro" foodgo-custom-vm
+  docker run -d --name exp2-test -v "${PWD}/prov_exp2.sh:/opt/provision/provision.sh:ro" foodgo-custom-vm
   docker logs exp2-test
   docker exec exp2-test ps aux
   docker exec exp2-test service cron status
@@ -59,7 +59,7 @@ Kesimpulan Eksperimen 2:
 3) EKSPERIMEN 3: Menghapus baris `chmod +x /opt/provision/backup_job.sh ...`
 ------------------------------------------------------------
 Perintah:
-  docker run --name exp3-test -v ".../prov_exp3.sh:/opt/provision/provision.sh:ro" foodgo-custom-vm
+  docker run --name exp3-test -v "${PWD}/prov_exp3.sh:/opt/provision/provision.sh:ro" foodgo-custom-vm
   docker ps -a --filter "name=exp3-test" --format "Name={{.Names}} | Status={{.Status}}"
 
 Output:
