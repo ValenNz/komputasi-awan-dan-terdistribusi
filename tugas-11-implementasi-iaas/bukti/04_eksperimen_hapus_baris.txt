@@ -1,0 +1,76 @@
+=== EKSPERIMEN PENGHAPUSAN BARIS PADA provision.sh ===
+Tanggal uji: 2026-12-05 22:33 WIB
+Image: foodgo-custom-vm (ubuntu:22.04)
+
+------------------------------------------------------------
+1) EKSPERIMEN 1: Menghapus baris `exec tail -n 0 -f "$LOG_FILE"`
+------------------------------------------------------------
+Perintah:
+  docker run --name exp1-test -v ".../prov_exp1.sh:/opt/provision/provision.sh:ro" foodgo-custom-vm
+  docker ps -a --filter "name=exp1-test" --format "Name={{.Names}} | Status={{.Status}}"
+
+Output:
+  2026-12-05 22:33:39 - ============================================================
+  2026-12-05 22:33:39 - Provisioning dimulai - simulasi VM FoodGo baru menyala
+  2026-12-05 22:33:39 - Hostname: 900a810d58f4 | Kernel: 6.18.58.1-microsoft-standard-WSL2
+  2026-12-05 22:33:39 - [INIT] Data operasional contoh dibuat di /opt/foodgo/data
+  2026-12-05 22:33:39 - [INIT] File log aktif & simulasi log lama (>7 hari) dibuat di /var/log/foodgo
+  2026-12-05 22:33:40 - [SERVICE] Layanan internal FoodGo aktif pada port 8000 (PID: 31)
+  2026-12-05 22:33:40 - [SETUP] Worker scripts (backup_job.sh, cleanup_job.sh, healthcheck_job.sh) siap
+  2026-12-05 22:33:40 - [BACKUP] Sinkronisasi rsync & arsip selesai: /opt/foodgo/backup/archives/foodgo-backup-20261205-223340.tar.gz (364 bytes)
+  2026-12-05 22:33:40 - [CLEANUP] Menghapus 2 file log lebih dari 7 hari dari /var/log/foodgo
+  2026-12-05 22:33:40 - [HEALTHCHECK] OK: Service FoodGo (http://localhost:8000/) merespons normal
+   * Starting periodic command scheduler cron
+     ...done.
+  2026-12-05 22:33:41 - [CRON] Daemon cron aktif dengan jadwal /etc/cron.d/foodgo-automation
+  2026-12-05 22:33:41 - Provisioning selesai - container tetap berjalan memantau log otomasi
+  Name=exp1-test | Status=Exited (0) Less than a second ago
+
+Kesimpulan Eksperimen 1:
+  Container langsung berhenti (Exited 0) begitu script selesai dieksekusi karena PID 1 berakhir, sehingga cron daemon dan layanan HTTP ikut mati sebelum jadwal cron berjalan.
+
+------------------------------------------------------------
+2) EKSPERIMEN 2: Menghapus baris `service cron start`
+------------------------------------------------------------
+Perintah:
+  docker run -d --name exp2-test -v ".../prov_exp2.sh:/opt/provision/provision.sh:ro" foodgo-custom-vm
+  docker logs exp2-test
+  docker exec exp2-test ps aux
+  docker exec exp2-test service cron status
+
+Output:
+  2026-12-05 22:33:43 - Provisioning dimulai - simulasi VM FoodGo baru menyala
+  ...
+  2026-12-05 22:33:44 - [BACKUP] Sinkronisasi rsync & arsip selesai: /opt/foodgo/backup/archives/foodgo-backup-20261205-223344.tar.gz (364 bytes)
+  2026-12-05 22:33:44 - [CLEANUP] Menghapus 2 file log lebih dari 7 hari dari /var/log/foodgo
+  2026-12-05 22:33:44 - [HEALTHCHECK] OK: Service FoodGo (http://localhost:8000/) merespons normal
+  2026-12-05 22:33:44 - [CRON] Daemon cron aktif dengan jadwal /etc/cron.d/foodgo-automation
+  2026-12-05 22:33:44 - Provisioning selesai - container tetap berjalan memantau log otomasi
+  USER         PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND
+  root           1  1.6  0.0   2832  1716 ?        Ss   22:33   0:00 tail -n 0 -f /opt/provision/provision.log
+  root          31  1.3  0.3  98676 17900 ?        S    22:33   0:00 python3 -m http.server 8000 --directory /opt/foodgo/data
+  root          80  0.0  0.0   7080  3048 ?        Rs   22:33   0:00 ps aux
+   * cron is not running   (exit code 1)
+
+Kesimpulan Eksperimen 2:
+  Container tetap hidup dan pekerjaan awal berjalan satu kali, tetapi daemon `/usr/sbin/cron` tidak aktif (`cron is not running`), sehingga tugas berkala tiap menit tidak pernah dijalankan.
+
+------------------------------------------------------------
+3) EKSPERIMEN 3: Menghapus baris `chmod +x /opt/provision/backup_job.sh ...`
+------------------------------------------------------------
+Perintah:
+  docker run --name exp3-test -v ".../prov_exp3.sh:/opt/provision/provision.sh:ro" foodgo-custom-vm
+  docker ps -a --filter "name=exp3-test" --format "Name={{.Names}} | Status={{.Status}}"
+
+Output:
+  2026-12-05 22:33:41 - Provisioning dimulai - simulasi VM FoodGo baru menyala
+  2026-12-05 22:33:41 - Hostname: 081c15411607 | Kernel: 6.18.58.1-microsoft-standard-WSL2
+  2026-12-05 22:33:41 - [INIT] Data operasional contoh dibuat di /opt/foodgo/data
+  2026-12-05 22:33:41 - [INIT] File log aktif & simulasi log lama (>7 hari) dibuat di /var/log/foodgo
+  2026-12-05 22:33:42 - [SERVICE] Layanan internal FoodGo aktif pada port 8000 (PID: 31)
+  2026-12-05 22:33:42 - [SETUP] Worker scripts (backup_job.sh, cleanup_job.sh, healthcheck_job.sh) siap
+  ./provision.sh: line 110: /opt/provision/backup_job.sh: Permission denied
+  Name=exp3-test | Status=Exited (126) Less than a second ago
+
+Kesimpulan Eksperimen 3:
+  File script yang baru dibuat melalui `cat << 'EOF'` memiliki permission default non-executable (644). Tanpa `chmod +x`, pemanggilan `/opt/provision/backup_job.sh` gagal dengan `Permission denied`, dan karena `set -euo pipefail` aktif, provisioning langsung berhenti dengan exit code 126.

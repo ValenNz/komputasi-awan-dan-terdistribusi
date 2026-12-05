@@ -1,0 +1,29 @@
+﻿/opt/foodgo/backup/archives:
+total 32
+drwxr-xr-x 2 root root 4096 Dec  5 22:33 .
+drwxr-xr-x 4 root root 4096 Dec  5 22:28 ..
+-rw-r--r-- 1 root root  364 Dec  5 22:28 foodgo-backup-20261205-222850.tar.gz
+-rw-r--r-- 1 root root  364 Dec  5 22:29 foodgo-backup-20261205-222901.tar.gz
+-rw-r--r-- 1 root root  364 Dec  5 22:30 foodgo-backup-20261205-223001.tar.gz
+-rw-r--r-- 1 root root  364 Dec  5 22:31 foodgo-backup-20261205-223101.tar.gz
+-rw-r--r-- 1 root root  421 Dec  5 22:32 foodgo-backup-20261205-223201.tar.gz
+-rw-r--r-- 1 root root  421 Dec  5 22:33 foodgo-backup-20261205-223301.tar.gz
+
+/opt/foodgo/backup/latest:
+total 20
+drwxr-xr-x 2 root root 4096 Dec  5 22:31 .
+drwxr-xr-x 4 root root 4096 Dec  5 22:28 ..
+-rw-r--r-- 1 root root   53 Dec  5 22:28 menu_catalog.json
+-rw-r--r-- 1 root root   34 Dec  5 22:31 orders_new.csv
+-rw-r--r-- 1 root root  176 Dec  5 22:28 orders_sample.csv
+
+/var/log/foodgo:
+total 32
+drwxr-xr-x 2 root root 4096 Dec  5 22:32 .
+drwxr-xr-x 1 root root 4096 Dec  5 22:28 ..
+-rw-r--r-- 1 root root   34 Dec  5 22:28 app-current.log
+-rw-r--r-- 1 root root  864 Dec  5 22:33 backup.log
+-rw-r--r-- 1 root root  500 Dec  5 22:33 cleanup.log
+-rw-r--r-- 1 root root 1629 Dec  5 22:33 cron.log
+-rw-r--r-- 1 root root  598 Dec  5 22:33 healthcheck.log
+-rw-r--r-- 1 root root  240 Dec  5 22:31 service.log

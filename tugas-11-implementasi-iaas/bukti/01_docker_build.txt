@@ -1,0 +1,308 @@
+Duration: 1m8s
+Command exited with code 0.
+
+Command output:
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.26kB 0.0s done
+#1 DONE 0.1s
+
+#2 [internal] load metadata for docker.io/library/ubuntu:22.04
+#2 DONE 6.3s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [1/5] FROM docker.io/library/ubuntu:22.04@sha256:b000e69a50ff940390233025e7a337fb8469b509e2334fa4d018ac30f3e18cdb
+#4 resolve docker.io/library/ubuntu:22.04@sha256:b000e69a50ff940390233025e7a337fb8469b509e2334fa4d018ac30f3e18cdb 0.0s done
+#4 DONE 0.1s
+
+#5 [internal] load build context
+#5 transferring context: 5.57kB done
+#5 DONE 0.1s
+
+#4 [1/5] FROM docker.io/library/ubuntu:22.04@sha256:b000e69a50ff940390233025e7a337fb8469b509e2334fa4d018ac30f3e18cdb
+#4 sha256:ba082564e6605eeb2e1abc91a762985d2e8afea393433de08e798c1eee36d028 0B / 30.07MB 0.2s
+#4 sha256:ba082564e6605eeb2e1abc91a762985d2e8afea393433de08e798c1eee36d028 2.10MB / 30.07MB 4.5s
+#4 sha256:ba082564e6605eeb2e1abc91a762985d2e8afea393433de08e798c1eee36d028 3.15MB / 30.07MB 9.6s
+#4 sha256:ba082564e6605eeb2e1abc91a762985d2e8afea393433de08e798c1eee36d028 5.24MB / 30.07MB 12.2s
+#4 sha256:ba082564e6605eeb2e1abc91a762985d2e8afea393433de08e798c1eee36d028 7.34MB / 30.07MB 14.0s
+#4 sha256:ba082564e6605eeb2e1abc91a762985d2e8afea393433de08e798c1eee36d028 9.44MB / 30.07MB 15.0s
+#4 sha256:ba082564e6605eeb2e1abc91a762985d2e8afea393433de08e798c1eee36d028 11.53MB / 30.07MB 15.9s
+#4 sha256:ba082564e6605eeb2e1abc91a762985d2e8afea393433de08e798c1eee36d028 13.63MB / 30.07MB 16.7s
+#4 sha256:ba082564e6605eeb2e1abc91a762985d2e8afea393433de08e798c1eee36d028 15.73MB / 30.07MB 17.3s
+#4 sha256:ba082564e6605eeb2e1abc91a762985d2e8afea393433de08e798c1eee36d028 17.83MB / 30.07MB 17.9s
+#4 sha256:ba082564e6605eeb2e1abc91a762985d2e8afea393433de08e798c1eee36d028 19.92MB / 30.07MB 18.5s
+#4 sha256:ba082564e6605eeb2e1abc91a762985d2e8afea393433de08e798c1eee36d028 22.02MB / 30.07MB 18.9s
+#4 sha256:ba082564e6605eeb2e1abc91a762985d2e8afea393433de08e798c1eee36d028 24.12MB / 30.07MB 19.2s
+#4 sha256:ba082564e6605eeb2e1abc91a762985d2e8afea393433de08e798c1eee36d028 26.21MB / 30.07MB 19.8s
+#4 sha256:ba082564e6605eeb2e1abc91a762985d2e8afea393433de08e798c1eee36d028 28.31MB / 30.07MB 20.4s
+#4 sha256:ba082564e6605eeb2e1abc91a762985d2e8afea393433de08e798c1eee36d028 30.07MB / 30.07MB 20.7s
+#4 sha256:ba082564e6605eeb2e1abc91a762985d2e8afea393433de08e798c1eee36d028 30.07MB / 30.07MB 20.7s done
+#4 extracting sha256:ba082564e6605eeb2e1abc91a762985d2e8afea393433de08e798c1eee36d028
+#4 extracting sha256:ba082564e6605eeb2e1abc91a762985d2e8afea393433de08e798c1eee36d028 0.7s done
+#4 DONE 21.6s
+
+#6 [2/5] RUN apt-get update && apt-get install -y     cron     rsync     curl     python3     procps     tzdata     && ln -snf /usr/share/zoneinfo/Asia/Jakarta /etc/localtime     && echo Asia/Jakarta > /etc/timezone     && rm -rf /var/lib/apt/lists/*
+#6 1.238 Get:1 http://security.ubuntu.com/ubuntu jammy-security InRelease [129 kB]
+#6 1.710 Get:2 http://archive.ubuntu.com/ubuntu jammy InRelease [270 kB]
+#6 2.138 Get:3 http://security.ubuntu.com/ubuntu jammy-security/universe amd64 Packages [1351 kB]
+#6 3.018 Get:4 http://archive.ubuntu.com/ubuntu jammy-updates InRelease [128 kB]
+#6 3.449 Get:5 http://archive.ubuntu.com/ubuntu jammy-backports InRelease [127 kB]
+#6 3.557 Get:6 http://security.ubuntu.com/ubuntu jammy-security/restricted amd64 Packages [8237 kB]
+#6 3.757 Get:7 http://archive.ubuntu.com/ubuntu jammy/multiverse amd64 Packages [266 kB]
+#6 4.586 Get:8 http://archive.ubuntu.com/ubuntu jammy/restricted amd64 Packages [164 kB]
+#6 5.092 Get:9 http://archive.ubuntu.com/ubuntu jammy/main amd64 Packages [1792 kB]
+#6 5.367 Get:10 http://security.ubuntu.com/ubuntu jammy-security/multiverse amd64 Packages [110 kB]
+#6 5.373 Get:11 http://security.ubuntu.com/ubuntu jammy-security/main amd64 Packages [4601 kB]
+#6 6.498 Get:12 http://archive.ubuntu.com/ubuntu jammy/universe amd64 Packages [17.5 MB]
+#6 10.95 Get:13 http://archive.ubuntu.com/ubuntu jammy-updates/restricted amd64 Packages [8586 kB]
+#6 13.12 Get:14 http://archive.ubuntu.com/ubuntu jammy-updates/multiverse amd64 Packages [117 kB]
+#6 13.12 Get:15 http://archive.ubuntu.com/ubuntu jammy-updates/universe amd64 Packages [1650 kB]
+#6 13.56 Get:16 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 Packages [4957 kB]
+#6 14.75 Get:17 http://archive.ubuntu.com/ubuntu jammy-backports/main amd64 Packages [82.9 kB]
+#6 14.75 Get:18 http://archive.ubuntu.com/ubuntu jammy-backports/universe amd64 Packages [35.6 kB]
+#6 14.93 Fetched 50.1 MB in 15s (3428 kB/s)
+#6 14.93 Reading package lists...
+#6 16.25 Reading package lists...
+#6 17.50 Building dependency tree...
+#6 17.84 Reading state information...
+#6 18.20 procps is already the newest version (2:3.3.17-6ubuntu2.1).
+#6 18.20 The following additional packages will be installed:
+#6 18.21   ca-certificates libbrotli1 libcurl4 libexpat1 libldap-2.5-0 libldap-common
+#6 18.21   libmpdec3 libnghttp2-14 libpopt0 libpsl5 libpython3-stdlib
+#6 18.21   libpython3.10-minimal libpython3.10-stdlib libreadline8 librtmp1 libsasl2-2
+#6 18.21   libsasl2-modules libsasl2-modules-db libsqlite3-0 libssh-4 media-types
+#6 18.21   openssl publicsuffix python3-minimal python3.10 python3.10-minimal
+#6 18.21   readline-common
+#6 18.21 Suggested packages:
+#6 18.21   anacron logrotate checksecurity default-mta | mail-transport-agent
+#6 18.21   libsasl2-modules-gssapi-mit | libsasl2-modules-gssapi-heimdal
+#6 18.21   libsasl2-modules-ldap libsasl2-modules-otp libsasl2-modules-sql python3-doc
+#6 18.21   python3-tk python3-venv python3.10-venv python3.10-doc binutils
+#6 18.21   binfmt-support readline-doc openssh-client openssh-server
+#6 18.21   python3-braceexpand
+#6 18.33 The following NEW packages will be installed:
+#6 18.33   ca-certificates cron curl libbrotli1 libcurl4 libexpat1 libldap-2.5-0
+#6 18.33   libldap-common libmpdec3 libnghttp2-14 libpopt0 libpsl5 libpython3-stdlib
+#6 18.33   libpython3.10-minimal libpython3.10-stdlib libreadline8 librtmp1 libsasl2-2
+#6 18.33   libsasl2-modules libsasl2-modules-db libsqlite3-0 libssh-4 media-types
+#6 18.33   openssl publicsuffix python3 python3-minimal python3.10 python3.10-minimal
+#6 18.33   readline-common rsync tzdata
+#6 19.43 0 upgraded, 32 newly installed, 0 to remove and 6 not upgraded.
+#6 19.43 Need to get 10.5 MB of archives.
+#6 19.43 After this operation, 36.0 MB of additional disk space will be used.
+#6 19.43 Get:1 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 libpython3.10-minimal amd64 3.10.12-1~22.04.18 [817 kB]
+#6 21.48 Get:2 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 libexpat1 amd64 2.4.7-1ubuntu0.11 [104 kB]
+#6 21.50 Get:3 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 python3.10-minimal amd64 3.10.12-1~22.04.18 [2277 kB]
+#6 23.34 Get:4 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 python3-minimal amd64 3.10.6-1~22.04.1 [24.3 kB]
+#6 23.34 Get:5 http://archive.ubuntu.com/ubuntu jammy/main amd64 media-types all 7.0.0 [25.5 kB]
+#6 23.35 Get:6 http://archive.ubuntu.com/ubuntu jammy/main amd64 libmpdec3 amd64 2.5.1-2build2 [86.8 kB]
+#6 23.36 Get:7 http://archive.ubuntu.com/ubuntu jammy/main amd64 readline-common all 8.1.2-1 [53.5 kB]
+#6 23.37 Get:8 http://archive.ubuntu.com/ubuntu jammy/main amd64 libreadline8 amd64 8.1.2-1 [153 kB]
+#6 23.39 Get:9 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 libsqlite3-0 amd64 3.37.2-2ubuntu0.10 [645 kB]
+#6 23.76 Get:10 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 libpython3.10-stdlib amd64 3.10.12-1~22.04.18 [1850 kB]
+#6 24.51 Get:11 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 python3.10 amd64 3.10.12-1~22.04.18 [508 kB]
+#6 24.66 Get:12 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 libpython3-stdlib amd64 3.10.6-1~22.04.1 [6812 B]
+#6 24.66 Get:13 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 python3 amd64 3.10.6-1~22.04.1 [22.8 kB]
+#6 24.66 Get:14 http://archive.ubuntu.com/ubuntu jammy/main amd64 cron amd64 3.0pl1-137ubuntu3 [73.7 kB]
+#6 24.66 Get:15 http://archive.ubuntu.com/ubuntu jammy/main amd64 libpopt0 amd64 1.18-3build1 [28.2 kB]
+#6 24.66 Get:16 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 rsync amd64 3.2.8-0ubuntu0.22.04.1 [483 kB]
+#6 24.69 Get:17 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 openssl amd64 3.0.2-0ubuntu1.31 [1185 kB]
+#6 24.90 Get:18 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 ca-certificates all 20261130ubuntu0.22.04.1 [131 kB]
+#6 24.91 Get:19 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 tzdata all 2026f-0ubuntu0.22.04.1 [345 kB]
+#6 25.44 Get:20 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 libnghttp2-14 amd64 1.43.0-1ubuntu0.5 [77.0 kB]
+#6 25.44 Get:21 http://archive.ubuntu.com/ubuntu jammy/main amd64 libpsl5 amd64 0.21.0-1.2build2 [58.4 kB]
+#6 25.44 Get:22 http://archive.ubuntu.com/ubuntu jammy/main amd64 publicsuffix all 20211207.1025-1 [129 kB]
+#6 25.45 Get:23 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 libbrotli1 amd64 1.0.9-2ubuntu0.1 [315 kB]
+#6 25.46 Get:24 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 libsasl2-modules-db amd64 2.1.27+dfsg2-3ubuntu1.4 [20.6 kB]
+#6 25.46 Get:25 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 libsasl2-2 amd64 2.1.27+dfsg2-3ubuntu1.4 [53.8 kB]
+#6 25.46 Get:26 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 libldap-2.5-0 amd64 2.5.20+dfsg-0ubuntu0.22.04.1 [184 kB]
+#6 25.47 Get:27 http://archive.ubuntu.com/ubuntu jammy/main amd64 librtmp1 amd64 2.4+20151223.gitfa8646d.1-2build4 [58.2 kB]
+#6 25.47 Get:28 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 libssh-4 amd64 0.9.6-2ubuntu0.22.04.9 [188 kB]
+#6 26.00 Get:29 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 libcurl4 amd64 7.81.0-1ubuntu1.30 [293 kB]
+#6 26.01 Get:30 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 curl amd64 7.81.0-1ubuntu1.30 [194 kB]
+#6 26.02 Get:31 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 libldap-common all 2.5.20+dfsg-0ubuntu0.22.04.1 [16.4 kB]
+#6 26.02 Get:32 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 libsasl2-modules amd64 2.1.27+dfsg2-3ubuntu1.4 [69.0 kB]
+#6 26.16 debconf: delaying package configuration, since apt-utils is not installed
+#6 26.20 Fetched 10.5 MB in 8s (1365 kB/s)
+#6 26.24 Selecting previously unselected package libpython3.10-minimal:amd64.
+#6 26.24 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 4393 files and directories currently installed.)
+#6 26.25 Preparing to unpack .../libpython3.10-minimal_3.10.12-1~22.04.18_amd64.deb ...
+#6 26.25 Unpacking libpython3.10-minimal:amd64 (3.10.12-1~22.04.18) ...
+#6 26.35 Selecting previously unselected package libexpat1:amd64.
+#6 26.35 Preparing to unpack .../libexpat1_2.4.7-1ubuntu0.11_amd64.deb ...
+#6 26.36 Unpacking libexpat1:amd64 (2.4.7-1ubuntu0.11) ...
+#6 26.41 Selecting previously unselected package python3.10-minimal.
+#6 26.41 Preparing to unpack .../python3.10-minimal_3.10.12-1~22.04.18_amd64.deb ...
+#6 26.42 Unpacking python3.10-minimal (3.10.12-1~22.04.18) ...
+#6 26.51 Setting up libpython3.10-minimal:amd64 (3.10.12-1~22.04.18) ...
+#6 26.54 Setting up libexpat1:amd64 (2.4.7-1ubuntu0.11) ...
+#6 26.57 Setting up python3.10-minimal (3.10.12-1~22.04.18) ...
+#6 27.07 Selecting previously unselected package python3-minimal.
+#6 27.07 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 4697 files and directories currently installed.)
+#6 27.08 Preparing to unpack .../0-python3-minimal_3.10.6-1~22.04.1_amd64.deb ...
+#6 27.09 Unpacking python3-minimal (3.10.6-1~22.04.1) ...
+#6 27.15 Selecting previously unselected package media-types.
+#6 27.15 Preparing to unpack .../1-media-types_7.0.0_all.deb ...
+#6 27.16 Unpacking media-types (7.0.0) ...
+#6 27.22 Selecting previously unselected package libmpdec3:amd64.
+#6 27.22 Preparing to unpack .../2-libmpdec3_2.5.1-2build2_amd64.deb ...
+#6 27.23 Unpacking libmpdec3:amd64 (2.5.1-2build2) ...
+#6 27.30 Selecting previously unselected package readline-common.
+#6 27.30 Preparing to unpack .../3-readline-common_8.1.2-1_all.deb ...
+#6 27.30 Unpacking readline-common (8.1.2-1) ...
+#6 27.37 Selecting previously unselected package libreadline8:amd64.
+#6 27.37 Preparing to unpack .../4-libreadline8_8.1.2-1_amd64.deb ...
+#6 27.38 Unpacking libreadline8:amd64 (8.1.2-1) ...
+#6 27.47 Selecting previously unselected package libsqlite3-0:amd64.
+#6 27.47 Preparing to unpack .../5-libsqlite3-0_3.37.2-2ubuntu0.10_amd64.deb ...
+#6 27.48 Unpacking libsqlite3-0:amd64 (3.37.2-2ubuntu0.10) ...
+#6 27.56 Selecting previously unselected package libpython3.10-stdlib:amd64.
+#6 27.56 Preparing to unpack .../6-libpython3.10-stdlib_3.10.12-1~22.04.18_amd64.deb ...
+#6 27.57 Unpacking libpython3.10-stdlib:amd64 (3.10.12-1~22.04.18) ...
+#6 27.73 Selecting previously unselected package python3.10.
+#6 27.73 Preparing to unpack .../7-python3.10_3.10.12-1~22.04.18_amd64.deb ...
+#6 27.73 Unpacking python3.10 (3.10.12-1~22.04.18) ...
+#6 27.77 Selecting previously unselected package libpython3-stdlib:amd64.
+#6 27.77 Preparing to unpack .../8-libpython3-stdlib_3.10.6-1~22.04.1_amd64.deb ...
+#6 27.78 Unpacking libpython3-stdlib:amd64 (3.10.6-1~22.04.1) ...
+#6 27.82 Setting up python3-minimal (3.10.6-1~22.04.1) ...
+#6 28.00 Selecting previously unselected package python3.
+#6 28.00 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 5127 files and directories currently installed.)
+#6 28.00 Preparing to unpack .../00-python3_3.10.6-1~22.04.1_amd64.deb ...
+#6 28.01 Unpacking python3 (3.10.6-1~22.04.1) ...
+#6 28.06 Selecting previously unselected package cron.
+#6 28.06 Preparing to unpack .../01-cron_3.0pl1-137ubuntu3_amd64.deb ...
+#6 28.06 Unpacking cron (3.0pl1-137ubuntu3) ...
+#6 28.12 Selecting previously unselected package libpopt0:amd64.
+#6 28.12 Preparing to unpack .../02-libpopt0_1.18-3build1_amd64.deb ...
+#6 28.13 Unpacking libpopt0:amd64 (1.18-3build1) ...
+#6 28.17 Selecting previously unselected package rsync.
+#6 28.17 Preparing to unpack .../03-rsync_3.2.8-0ubuntu0.22.04.1_amd64.deb ...
+#6 28.17 Unpacking rsync (3.2.8-0ubuntu0.22.04.1) ...
+#6 28.22 Selecting previously unselected package openssl.
+#6 28.22 Preparing to unpack .../04-openssl_3.0.2-0ubuntu1.31_amd64.deb ...
+#6 28.23 Unpacking openssl (3.0.2-0ubuntu1.31) ...
+#6 28.32 Selecting previously unselected package ca-certificates.
+#6 28.32 Preparing to unpack .../05-ca-certificates_20261130ubuntu0.22.04.1_all.deb ...
+#6 28.33 Unpacking ca-certificates (20261130ubuntu0.22.04.1) ...
+#6 28.44 Selecting previously unselected package tzdata.
+#6 28.44 Preparing to unpack .../06-tzdata_2026f-0ubuntu0.22.04.1_all.deb ...
+#6 28.45 Unpacking tzdata (2026f-0ubuntu0.22.04.1) ...
+#6 28.63 Selecting previously unselected package libnghttp2-14:amd64.
+#6 28.63 Preparing to unpack .../07-libnghttp2-14_1.43.0-1ubuntu0.5_amd64.deb ...
+#6 28.64 Unpacking libnghttp2-14:amd64 (1.43.0-1ubuntu0.5) ...
+#6 28.72 Selecting previously unselected package libpsl5:amd64.
+#6 28.72 Preparing to unpack .../08-libpsl5_0.21.0-1.2build2_amd64.deb ...
+#6 28.73 Unpacking libpsl5:amd64 (0.21.0-1.2build2) ...
+#6 28.77 Selecting previously unselected package publicsuffix.
+#6 28.77 Preparing to unpack .../09-publicsuffix_20211207.1025-1_all.deb ...
+#6 28.78 Unpacking publicsuffix (20211207.1025-1) ...
+#6 28.85 Selecting previously unselected package libbrotli1:amd64.
+#6 28.85 Preparing to unpack .../10-libbrotli1_1.0.9-2ubuntu0.1_amd64.deb ...
+#6 28.86 Unpacking libbrotli1:amd64 (1.0.9-2ubuntu0.1) ...
+#6 28.93 Selecting previously unselected package libsasl2-modules-db:amd64.
+#6 28.94 Preparing to unpack .../11-libsasl2-modules-db_2.1.27+dfsg2-3ubuntu1.4_amd64.deb ...
+#6 28.95 Unpacking libsasl2-modules-db:amd64 (2.1.27+dfsg2-3ubuntu1.4) ...
+#6 29.03 Selecting previously unselected package libsasl2-2:amd64.
+#6 29.03 Preparing to unpack .../12-libsasl2-2_2.1.27+dfsg2-3ubuntu1.4_amd64.deb ...
+#6 29.04 Unpacking libsasl2-2:amd64 (2.1.27+dfsg2-3ubuntu1.4) ...
+#6 29.10 Selecting previously unselected package libldap-2.5-0:amd64.
+#6 29.10 Preparing to unpack .../13-libldap-2.5-0_2.5.20+dfsg-0ubuntu0.22.04.1_amd64.deb ...
+#6 29.10 Unpacking libldap-2.5-0:amd64 (2.5.20+dfsg-0ubuntu0.22.04.1) ...
+#6 29.16 Selecting previously unselected package librtmp1:amd64.
+#6 29.16 Preparing to unpack .../14-librtmp1_2.4+20151223.gitfa8646d.1-2build4_amd64.deb ...
+#6 29.17 Unpacking librtmp1:amd64 (2.4+20151223.gitfa8646d.1-2build4) ...
+#6 29.21 Selecting previously unselected package libssh-4:amd64.
+#6 29.22 Preparing to unpack .../15-libssh-4_0.9.6-2ubuntu0.22.04.9_amd64.deb ...
+#6 29.22 Unpacking libssh-4:amd64 (0.9.6-2ubuntu0.22.04.9) ...
+#6 29.28 Selecting previously unselected package libcurl4:amd64.
+#6 29.29 Preparing to unpack .../16-libcurl4_7.81.0-1ubuntu1.30_amd64.deb ...
+#6 29.29 Unpacking libcurl4:amd64 (7.81.0-1ubuntu1.30) ...
+#6 29.34 Selecting previously unselected package curl.
+#6 29.35 Preparing to unpack .../17-curl_7.81.0-1ubuntu1.30_amd64.deb ...
+#6 29.35 Unpacking curl (7.81.0-1ubuntu1.30) ...
+#6 29.41 Selecting previously unselected package libldap-common.
+#6 29.41 Preparing to unpack .../18-libldap-common_2.5.20+dfsg-0ubuntu0.22.04.1_all.deb ...
+#6 29.41 Unpacking libldap-common (2.5.20+dfsg-0ubuntu0.22.04.1) ...
+#6 29.47 Selecting previously unselected package libsasl2-modules:amd64.
+#6 29.47 Preparing to unpack .../19-libsasl2-modules_2.1.27+dfsg2-3ubuntu1.4_amd64.deb ...
+#6 29.47 Unpacking libsasl2-modules:amd64 (2.1.27+dfsg2-3ubuntu1.4) ...
+#6 29.53 Setting up media-types (7.0.0) ...
+#6 29.55 Setting up libpsl5:amd64 (0.21.0-1.2build2) ...
+#6 29.57 Setting up libbrotli1:amd64 (1.0.9-2ubuntu0.1) ...
+#6 29.58 Setting up libsqlite3-0:amd64 (3.37.2-2ubuntu0.10) ...
+#6 29.60 Setting up cron (3.0pl1-137ubuntu3) ...
+#6 29.69 Adding group `crontab' (GID 101) ...
+#6 29.72 Done.
+#6 29.74 invoke-rc.d: could not determine current runlevel
+#6 29.74 invoke-rc.d: policy-rc.d denied execution of start.
+#6 29.86 Setting up libsasl2-modules:amd64 (2.1.27+dfsg2-3ubuntu1.4) ...
+#6 29.89 Setting up libnghttp2-14:amd64 (1.43.0-1ubuntu0.5) ...
+#6 29.90 Setting up libldap-common (2.5.20+dfsg-0ubuntu0.22.04.1) ...
+#6 29.92 Setting up libsasl2-modules-db:amd64 (2.1.27+dfsg2-3ubuntu1.4) ...
+#6 29.94 Setting up tzdata (2026f-0ubuntu0.22.04.1) ...
+#6 30.03 
+#6 30.03 Current default time zone: 'Etc/UTC'
+#6 30.03 Local time is now:      Sat Dec  5 15:28:24 UTC 2026.
+#6 30.03 Universal Time is now:  Sat Dec  5 15:28:24 UTC 2026.
+#6 30.03 Run 'dpkg-reconfigure tzdata' if you wish to change it.
+#6 30.03 
+#6 30.05 Setting up librtmp1:amd64 (2.4+20151223.gitfa8646d.1-2build4) ...
+#6 30.07 Setting up libsasl2-2:amd64 (2.1.27+dfsg2-3ubuntu1.4) ...
+#6 30.08 Setting up libssh-4:amd64 (0.9.6-2ubuntu0.22.04.9) ...
+#6 30.10 Setting up libmpdec3:amd64 (2.5.1-2build2) ...
+#6 30.11 Setting up openssl (3.0.2-0ubuntu1.31) ...
+#6 30.13 Setting up readline-common (8.1.2-1) ...
+#6 30.15 Setting up publicsuffix (20211207.1025-1) ...
+#6 30.17 Setting up libpopt0:amd64 (1.18-3build1) ...
+#6 30.18 Setting up libreadline8:amd64 (8.1.2-1) ...
+#6 30.20 Setting up libldap-2.5-0:amd64 (2.5.20+dfsg-0ubuntu0.22.04.1) ...
+#6 30.21 Setting up libpython3.10-stdlib:amd64 (3.10.12-1~22.04.18) ...
+#6 30.23 Setting up ca-certificates (20261130ubuntu0.22.04.1) ...
+#6 30.61 Clearing symlinks in /etc/ssl/certs...
+#6 30.61 done.
+#6 30.61 Updating certificates in /etc/ssl/certs...
+#6 31.03 112 added, 0 removed; done.
+#6 31.10 Setting up libcurl4:amd64 (7.81.0-1ubuntu1.30) ...
+#6 31.13 Setting up curl (7.81.0-1ubuntu1.30) ...
+#6 31.15 Setting up rsync (3.2.8-0ubuntu0.22.04.1) ...
+#6 31.19 invoke-rc.d: could not determine current runlevel
+#6 31.19 invoke-rc.d: policy-rc.d denied execution of start.
+#6 31.27 Setting up libpython3-stdlib:amd64 (3.10.6-1~22.04.1) ...
+#6 31.29 Setting up python3.10 (3.10.12-1~22.04.18) ...
+#6 31.93 Setting up python3 (3.10.6-1~22.04.1) ...
+#6 32.02 Processing triggers for libc-bin (2.35-0ubuntu3.18) ...
+#6 32.04 Processing triggers for ca-certificates (20261130ubuntu0.22.04.1) ...
+#6 32.05 Updating certificates in /etc/ssl/certs...
+#6 32.43 0 added, 0 removed; done.
+#6 32.43 Running hooks in /etc/ca-certificates/update.d...
+#6 32.43 done.
+#6 DONE 32.6s
+
+#7 [3/5] WORKDIR /opt/provision
+#7 DONE 0.1s
+
+#8 [4/5] COPY provision.sh .
+#8 DONE 0.1s
+
+#9 [5/5] RUN sed -i 's/\r$//' provision.sh && chmod +x provision.sh
+#9 DONE 0.3s
+
+#10 exporting to image
+#10 exporting layers
+#10 exporting layers 2.2s done
+#10 exporting manifest sha256:07793bbfaf5e036f578c0f21f95098d78a7a9c95473d76185d6d610852b44d38 0.0s done
+#10 exporting config sha256:e284722b38a1ca9698f034defb7c3a9ab907c425db6a96443feec46dee57c64d 0.0s done
+#10 exporting attestation manifest sha256:d94a1290db5efe20f56381f8e4cca79dd0017086401fedbc05c4f59dcfda4406 0.0s done
+#10 exporting manifest list sha256:0eb9681f9d196ca7d84ab4a546d3ccf94c81d2c1c2170c364ea749875bc48552 0.0s done
+#10 naming to docker.io/library/foodgo-custom-vm:latest
+#10 naming to docker.io/library/foodgo-custom-vm:latest done
+#10 unpacking to docker.io/library/foodgo-custom-vm:latest
+#10 unpacking to docker.io/library/foodgo-custom-vm:latest 1.3s done
+#10 DONE 3.7s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/oipbebte8w07knos49q70obyf

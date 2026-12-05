@@ -1,0 +1,29 @@
+﻿2026-12-05 22:28:49 - ============================================================
+2026-12-05 22:28:49 - Provisioning dimulai - simulasi VM FoodGo baru menyala
+2026-12-05 22:28:49 - Hostname: 73c10c4412e7 | Kernel: 6.18.58.1-microsoft-standard-WSL2
+2026-12-05 22:28:49 - [INIT] Data operasional contoh dibuat di /opt/foodgo/data
+2026-12-05 22:28:49 - [INIT] File log aktif & simulasi log lama (>7 hari) dibuat di /var/log/foodgo
+2026-12-05 22:28:50 - [SERVICE] Layanan internal FoodGo aktif pada port 8000 (PID: 31)
+2026-12-05 22:28:50 - [SETUP] Worker scripts (backup_job.sh, cleanup_job.sh, healthcheck_job.sh) siap
+2026-12-05 22:28:50 - [BACKUP] Sinkronisasi rsync & arsip selesai: /opt/foodgo/backup/archives/foodgo-backup-20261205-222850.tar.gz (364 bytes)
+2026-12-05 22:28:50 - [CLEANUP] Menghapus 2 file log lebih dari 7 hari dari /var/log/foodgo
+2026-12-05 22:28:50 - [HEALTHCHECK] OK: Service FoodGo (http://localhost:8000/) merespons normal
+ * Starting periodic command scheduler cron
+   ...done.
+2026-12-05 22:28:50 - [CRON] Daemon cron aktif dengan jadwal /etc/cron.d/foodgo-automation
+2026-12-05 22:28:50 - Provisioning selesai - container tetap berjalan memantau log otomasi
+2026-12-05 22:29:01 - [CLEANUP] Tidak ada file log > 7 hari yang perlu dihapus
+2026-12-05 22:29:01 - [HEALTHCHECK] OK: Service FoodGo (http://localhost:8000/) merespons normal
+2026-12-05 22:29:01 - [BACKUP] Sinkronisasi rsync & arsip selesai: /opt/foodgo/backup/archives/foodgo-backup-20261205-222901.tar.gz (364 bytes)
+2026-12-05 22:30:01 - [CLEANUP] Tidak ada file log > 7 hari yang perlu dihapus
+2026-12-05 22:30:01 - [HEALTHCHECK] OK: Service FoodGo (http://localhost:8000/) merespons normal
+2026-12-05 22:30:01 - [BACKUP] Sinkronisasi rsync & arsip selesai: /opt/foodgo/backup/archives/foodgo-backup-20261205-223001.tar.gz (364 bytes)
+2026-12-05 22:31:01 - [CLEANUP] Tidak ada file log > 7 hari yang perlu dihapus
+2026-12-05 22:31:02 - [HEALTHCHECK] OK: Service FoodGo (http://localhost:8000/) merespons normal
+2026-12-05 22:31:02 - [BACKUP] Sinkronisasi rsync & arsip selesai: /opt/foodgo/backup/archives/foodgo-backup-20261205-223101.tar.gz (364 bytes)
+2026-12-05 22:32:01 - [HEALTHCHECK] PERINGATAN: Service FoodGo (http://localhost:8000/) TIDAK MERESPONS!
+2026-12-05 22:32:01 - [CLEANUP] Menghapus 1 file log lebih dari 7 hari dari /var/log/foodgo
+2026-12-05 22:32:01 - [BACKUP] Sinkronisasi rsync & arsip selesai: /opt/foodgo/backup/archives/foodgo-backup-20261205-223201.tar.gz (421 bytes)
+2026-12-05 22:33:01 - [CLEANUP] Tidak ada file log > 7 hari yang perlu dihapus
+2026-12-05 22:33:01 - [HEALTHCHECK] PERINGATAN: Service FoodGo (http://localhost:8000/) TIDAK MERESPONS!
+2026-12-05 22:33:01 - [BACKUP] Sinkronisasi rsync & arsip selesai: /opt/foodgo/backup/archives/foodgo-backup-20261205-223301.tar.gz (421 bytes)
