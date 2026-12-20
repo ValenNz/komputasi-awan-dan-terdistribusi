@@ -63,7 +63,7 @@ Kebijakan **Level 2 (AI Assisted Idea Generation & Structuring)** berlaku - liha
 | **Nuevalen Refitra Alswando** | 103072430008 | Audit **Factor I (Codebase)**, evaluasi portabilitas satu codebase untuk banyak deploy (dev/staging/prod), penyusunan template [`app/.env.example`](app/.env.example), verifikasi aturan `.gitignore`, serta koordinasi alur Git & tag rilis |
 | **Galang Herjuo Mulya** | 103072430006 | Audit **Factor II (Dependencies)**, inventarisasi library eksternal (`requests`) dan dependensi transitifnya, penyusunan [`app/requirements.txt`](app/requirements.txt) dengan versi terkunci (`==`), serta pengujian isolasi `venv` |
 | **Haniel Juanta Sembiring** | 103072400145 | Audit **Factor III (Config)**, identifikasi nilai hardcoded (`DATABASE_URL`, `PAYMENT_API_KEY`, endpoint payment gateway, dan path lokal `/Users/developer-a/...`), perancangan skema env var, serta analisis risiko & skenario kegagalan pada [`AUDIT-TEMPLATE.md`](AUDIT-TEMPLATE.md) |
-| **Rohmatul Choirul Anam** | 103072400024 | Integrasi seluruh perbaikan ke [`app/fixed_app.py`](app/fixed_app.py) (fail-fast config, masking password, logger stdout/opsional `LOG_PATH`, configurable timeout), eksekusi uji sebelum/sesudah (termasuk mock HTTP server), pengumpulan screenshot di [`bukti/`](bukti/), serta konsistensi laporan akhir |
+| **Rohmatul Choirul Anam** | 103072400024 | Integrasi seluruh perbaikan ke [`app/fixed_app.py`](app/fixed_app.py) (fail-fast config, masking password, logger stdout/opsional `LOG_PATH`, configurable timeout), eksekusi uji sebelum/sesudah pada mode `development` dan `staging`, pengumpulan screenshot di [`bukti/`](bukti/), serta konsistensi laporan akhir |
 
 ---
 
@@ -157,9 +157,9 @@ Pengujian dilakukan langsung pada mesin lokal `DESKTOP-LNBEAOB` (`desktop-lnbeao
 3. **Kondisi Sesudah Audit - Fail-Fast & Environment `development` ([`bukti/03_after_fixed_app_failfast_dan_dev.png`](bukti/03_after_fixed_app_failfast_dan_dev.png)):**
    - Menjalankan `fixed_app.py` tanpa environment variable memicu fail-fast `[ERROR KONFIGURASI]` dengan exit code `1` (membuktikan tidak ada rahasia fallback di kode).
    - Setelah env var `development` diisi, `fixed_app.py` berjalan sukses (`Exit Code: 0`), menyamarkan password menjadi `postgresql://dev_user:****@localhost:5432/foodgo_orders_dev`, dan mengirim log langsung ke `stdout (stream)`.
-4. **Uji Multi-Deploy (`staging`), Mock Payment Gateway, & Keutuhan `bad_app.py` ([`bukti/04_after_staging_mock_dan_verifikasi_bad_app.png`](bukti/04_after_staging_mock_dan_verifikasi_bad_app.png)):**
-   - Codebase `fixed_app.py` yang sama persis dijalankan ulang untuk `APP_ENV=staging` dengan `DATABASE_URL` staging, `LOG_PATH=.\logs_staging_test\app.log`, dan `PAYMENT_API_URL=http://127.0.0.1:18089/v1/notify` menuju server mock HTTP lokal.
-   - Hasilnya: `kirim_notifikasi_pembayaran()` berhasil mengirim `POST /v1/notify` dengan header `Authorization: Bearer sk_staging_abcdef123456` dan payload JSON, menerima `HTTP 200`, serta menulis log otomatis ke `stdout` dan file `.\logs_staging_test\app.log` dengan password tetap disamarkan (`****`).
+4. **Uji Multi-Deploy (`staging`), `LOG_PATH` Opsional, & Keutuhan `bad_app.py` ([`bukti/04_after_staging_dan_verifikasi_bad_app.png`](bukti/04_after_staging_dan_verifikasi_bad_app.png)):**
+   - Codebase `fixed_app.py` yang sama persis dijalankan ulang untuk `APP_ENV=staging` dengan `DATABASE_URL` staging, `PAYMENT_API_URL` staging, `PAYMENT_TIMEOUT=15`, dan `LOG_PATH=.\logs_staging_test\app.log` tanpa mengubah satu baris kode pun.
+   - Hasilnya: aplikasi berjalan sukses (`Exit Code: 0`), password pada `DATABASE_URL` tetap disamarkan (`****`), dan direktori + file log `.\logs_staging_test\app.log` terbuat otomatis berisi log lengkap (diverifikasi dengan `Get-Content`).
    - Perintah `git diff -- bad_app.py` dan `git status -s -- bad_app.py` tidak menghasilkan perubahan apa pun, memastikan `bad_app.py` tetap utuh.
 
 ---

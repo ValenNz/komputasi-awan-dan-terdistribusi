@@ -37,7 +37,7 @@
 
 **Perbaikan:**
 1. **Satu codebase murni untuk semua lingkungan (`app/fixed_app.py`):**
-   Seluruh perbedaan antar deploy (`development`, `staging`, `production`) dipindahkan ke environment variable (`APP_ENV`, `DATABASE_URL`, `PAYMENT_API_KEY`, `PAYMENT_API_URL`, `PAYMENT_TIMEOUT`, `LOG_PATH`). Pada pengujian nyata (lihat `bukti/03_after_fixed_app_failfast_dan_dev.png` dan `bukti/04_after_staging_mock_dan_verifikasi_bad_app.png`), file `fixed_app.py` yang sama persis berhasil berjalan di lingkungan `development` dan `staging` tanpa mengubah satu baris kode pun.
+   Seluruh perbedaan antar deploy (`development`, `staging`, `production`) dipindahkan ke environment variable (`APP_ENV`, `DATABASE_URL`, `PAYMENT_API_KEY`, `PAYMENT_API_URL`, `PAYMENT_TIMEOUT`, `LOG_PATH`). Pada pengujian nyata (lihat `bukti/03_after_fixed_app_failfast_dan_dev.png` dan `bukti/04_after_staging_dan_verifikasi_bad_app.png`), file `fixed_app.py` yang sama persis berhasil berjalan di lingkungan `development` dan `staging` tanpa mengubah satu baris kode pun.
 2. **Standarisasi pelacakan Git & pemisahan secret:**
    Menambahkan [`app/.env.example`](app/.env.example) berisi placeholder aman sebagai panduan developer baru, sedangkan file `.env` lokal tidak pernah masuk version control karena sudah terdaftar di [`.gitignore`](../.gitignore). Rilis submission ditandai lewat Git tag (`tugas-13-submit`) di atas branch `main` agar setiap deploy dapat ditelusuri ke commit yang persis.
 3. **Menjaga `bad_app.py` tetap utuh:**
