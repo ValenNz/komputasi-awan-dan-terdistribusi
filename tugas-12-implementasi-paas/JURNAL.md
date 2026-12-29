@@ -54,7 +54,7 @@ Berikut rincian konfigurasi yang dilakukan pada dashboard Render (bukan sekadar 
 
 ---
 
-## Link Aplikasi Aktif & Status Verifikasi
+## Link Aplikasi Aktif & Status Verifikasi 
 
 - **Link Aplikasi:** `[ISI_URL_RENDER_AKTIF_DI_SINI]` *(diisi setelah deploy di dashboard Render selesai)*
 - **Status Uji Lokal (`2026-12-17 12:58 WIB`):**

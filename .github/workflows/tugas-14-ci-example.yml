@@ -13,16 +13,56 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # TODO 1: pastikan kalian sudah membuat secret bernama DUMMY_API_KEY
-      # di Settings -> Secrets and variables -> Actions repo GitHub kalian.
-
       - name: Pakai secret sebagai environment variable
         env:
           DUMMY_API_KEY: ${{ secrets.DUMMY_API_KEY }}
         run: |
-          # TODO 2: tulis command yang MENGGUNAKAN $DUMMY_API_KEY (mis. simulasi
-          # memanggil API), tapi JANGAN PERNAH mencetak nilainya langsung
-          # (mis. jangan `echo $DUMMY_API_KEY`). Buktikan GitHub otomatis
-          # mask nilainya jika sampai tercetak.
+          set -euo pipefail
+
+          if [ -z "${DUMMY_API_KEY:-}" ]; then
+            echo "ERROR: Secret DUMMY_API_KEY belum dikonfigurasi di Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
+
+          # Verifikasi metadata tanpa mencetak isi plain text secret
+          echo "Secret DUMMY_API_KEY terdeteksi."
           echo "Panjang API key yang dipakai: ${#DUMMY_API_KEY} karakter"
-          echo "TODO: tambahkan langkah lain yang benar-benar memakai secret ini"
+          KEY_HASH=$(printf '%s' "$DUMMY_API_KEY" | sha256sum | cut -c1-12)
+          echo "Fingerprint SHA-256 (12 hex awal): $KEY_HASH"
+
+          # Simulasi endpoint API internal untuk memvalidasi header Authorization
+          python3 - << 'EOF' &
+          import http.server, json, os
+
+          EXPECTED = f"Bearer {os.environ['DUMMY_API_KEY']}"
+
+          class Handler(http.server.BaseHTTPRequestHandler):
+              def do_GET(self):
+                  auth = self.headers.get("Authorization", "")
+                  if auth == EXPECTED:
+                      self.send_response(200)
+                      self.send_header("Content-Type", "application/json")
+                      self.end_headers()
+                      self.wfile.write(json.dumps({"authenticated": True, "service": "foodgo-api"}).encode())
+                  else:
+                      self.send_response(401)
+                      self.end_headers()
+              def log_message(self, format, *args):
+                  pass
+
+          http.server.HTTPServer(("127.0.0.1", 8765), Handler).serve_forever()
+          EOF
+          SERVER_PID=$!
+          trap "kill $SERVER_PID 2>/dev/null || true" EXIT
+          sleep 1
+
+          # Gunakan $DUMMY_API_KEY sebagai header otorisasi ke mock API;
+          # output curl -v akan otomatis di-mask oleh GitHub Actions menjadi '***'.
+          HTTP_STATUS=$(curl -sS -v -o /tmp/api_resp.json -w "%{http_code}" \
+            -H "Authorization: Bearer ${DUMMY_API_KEY}" \
+            http://127.0.0.1:8765/api/status)
+
+          echo "HTTP Status dari mock API: $HTTP_STATUS"
+          cat /tmp/api_resp.json
+          echo ""
+          test "$HTTP_STATUS" = "200"
