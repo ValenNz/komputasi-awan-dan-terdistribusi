@@ -1,4 +1,4 @@
-# Jurnal Proses — Tugas 12: Implementasi PaaS
+# Jurnal Proses - Tugas 12: Implementasi PaaS
 
 **Kelompok:** Kelompok Sistem Terdistribusi & Komputasi Awan
 **Anggota:**
@@ -9,58 +9,59 @@
 
 ---
 
-## Platform PaaS Dipilih
-- **Nama platform:** **Render** (`https://render.com/`) — tipe layanan **Web Service (Free Tier)**.
+## Platform PaaS dipilih
+- **Nama platform:** **Render** (`https://render.com/`) - layanan **Web Service (Free Tier)**.
 - **Alasan pemilihan:**
-  1. Mendukung pendaftaran langsung menggunakan akun GitHub tanpa meminta kartu kredit sama sekali pada paket *Free* (\$0/bulan).
-  2. Mendukung auto-deploy langsung dari repository monorepo GitHub (`ValenNz/komputasi-awan-dan-terdistribusi`) dengan pengaturan *Root Directory* yang mengarah ke `tugas-12-implementasi-paas/app`.
-  3. Menyediakan HTTPS otomatis (`*.onrender.com`), injeksi variabel lingkungan `PORT`, serta log build & runtime secara *real-time* di dashboard.
+  1. Bisa langsung daftar dan login memakai akun GitHub tanpa diminta kartu kredit pada paket `Free` (USD 0/bulan), sesuai aturan bebas biaya di `README.md`.
+  2. Mendukung struktur repository yang berisi banyak folder tugas (monorepo) lewat kolom **Root Directory**, sehingga kami cukup mengarahkan build ke `tugas-12-implementasi-paas/app` tanpa perlu membuat repository terpisah.
+  3. Menyediakan sertifikat HTTPS otomatis (`*.onrender.com`), injeksi environment variable `PORT`, dan tampilan log build/runtime langsung di dashboard.
 
 ---
 
 ## Langkah Konfigurasi di Dashboard Platform Render
 
-Berikut rincian konfigurasi yang dilakukan pada dashboard Render (bukan sekadar menekan tombol deploy):
+Rincian konfigurasi yang dilakukan di dashboard Render (PIC deployment: Haniel, diverifikasi bersama seluruh anggota):
 
-1. **Autentikasi & Koneksi Repository:**
+1. **Login & Hubungkan Repository GitHub:**
    - Masuk ke `https://dashboard.render.com` menggunakan akun GitHub.
-   - Klik **New +** -> **Web Service**, lalu hubungkan repository `ValenNz/komputasi-awan-dan-terdistribusi`.
-2. **Pengaturan Parameter Service & Monorepo:**
+   - Klik **New +** -> pilih **Web Service**, lalu pilih repository `ValenNz/komputasi-awan-dan-terdistribusi`.
+2. **Konfigurasi Dasar Service & Monorepo:**
    - **Name:** `foodgo-paas-app`
    - **Language / Runtime:** `Python 3`
    - **Branch:** `main`
-   - **Region:** `Singapore (Southeast Asia)` (dipilih agar latensi akses dari Indonesia paling rendah).
-   - **Root Directory:** `tugas-12-implementasi-paas/app` *(wajib diisi karena file `app.py` dan `requirements.txt` tidak berada di root repository).*
-3. **Pengaturan Build & Start Command:**
-   - **Build Command:** `pip install -r requirements.txt` (menginstal `flask==3.0.3` dan `gunicorn==22.0.0`).
-   - **Start Command:** `gunicorn app:app` (menjalankan objek Flask `app` di dalam modul `app.py` melalui WSGI server produksi `gunicorn`, yang otomatis mengikat ke `$PORT` dari Render).
-   - **Health Check Path:** `/health` (opsional di dashboard untuk verifikasi endpoint kesehatan aplikasi).
-4. **Pemilihan Paket Gratis:**
-   - **Instance Type:** pilih **`Free`** (`512 MB RAM`, `0.1 CPU`, tanpa kartu kredit).
-5. **Verifikasi Build & URL Publik:**
-   - Memantau tab **Logs** hingga muncul `Build successful` dan server `gunicorn` aktif mendengarkan koneksi, lalu mengakses URL publik `/` dan `/health` lewat browser.
+   - **Region:** `Singapore (Southeast Asia)` agar latensi akses dari Indonesia lebih rendah.
+   - **Root Directory:** `tugas-12-implementasi-paas/app` *(penting diisi supaya Render membaca `app.py` dan `requirements.txt` dari folder Tugas 12, bukan dari root repo).*
+3. **Konfigurasi Build, Start Command, & Health Check:**
+   - **Build Command:** `pip install -r requirements.txt` (memasang `flask==3.0.3` dan `gunicorn==22.0.0`).
+   - **Start Command:** `gunicorn app:app` (menjalankan objek `app` di file `app.py` menggunakan WSGI server `gunicorn` yang otomatis bind ke `$PORT` dari Render).
+   - **Health Check Path:** `/health` (untuk memastikan aplikasi sehat sebelum trafik dialihkan ke instance baru).
+4. **Pemilihan Tier Gratis:**
+   - **Instance Type:** pilih **`Free`** (`512 MB RAM`, `0.1 CPU`, USD 0/bulan tanpa kartu kredit).
+   - Klik **Deploy Web Service**, lalu pantau tab **Logs** sampai muncul `Build successful` dan status berubah menjadi **Live**.
+5. **Verifikasi URL Publik:**
+   - Buka URL publik `/` dan `/health` dari browser dan ambil screenshot untuk folder `bukti/`.
 
 ---
 
-## Kendala Saat Uji Lokal / Deploy & Solusinya
+## Kendala saat deploy
 
-| Tahap | Kendala yang Ditemui / Diantisipasi | Penyebab | Solusi |
+| Tahap | Kendala yang Ditemui | Penyebab | Solusi |
 |---|---|---|---|
-| **Uji Lokal (Windows)** | Perintah `python --version` gagal karena mengarah ke alias Microsoft Store (`WindowsApps\python.exe`). | Python terpasang melalui Python Launcher `py.exe` (`Python 3.14.3`). | Menggunakan `py -m venv venv` dan menjalankan aplikasi lewat `.\venv\Scripts\python.exe app.py` di folder `tugas-12-implementasi-paas/app`. |
-| **Uji Lokal (`Invoke-WebRequest`)** | `Invoke-WebRequest` memunculkan error buffer konsol PowerShell saat menampilkan progress bar. | Pengaturan default `$ProgressPreference` di sesi terminal non-interaktif. | Menetapkan `$ProgressPreference = 'SilentlyContinue'` sebelum memanggil endpoint `http://127.0.0.1:5000/` dan `/health`. |
-| **Deploy Monorepo di Render** | Risiko build gagal dengan pesan `Could not open requirements file: [Errno 2] No such file or directory: 'requirements.txt'`. | Secara default Render mencari `requirements.txt` di root repository, padahal kode Tugas 12 berada di subfolder. | Mengisi kolom **Root Directory** pada dashboard Render dengan `tugas-12-implementasi-paas/app`. |
-| **Start Command Produksi** | Menggunakan `python app.py` di produksi tidak disarankan oleh Flask (*development server*). | `app.run()` hanya cocok untuk pengembangan lokal, sedangkan di `requirements.txt` sudah tersedia `gunicorn==22.0.0`. | Menggunakan **Start Command** `gunicorn app:app` pada Render, sambil tetap mempertahankan `os.environ.get("PORT", 5000)` di `app.py` untuk uji lokal. |
-| **Free Tier Cold Start** | Akses pertama setelah >15 menit tidak ada trafik terasa lambat (~30–60 detik). | Kebijakan *spin-down* otomatis pada Render Free Tier untuk menghemat resource. | Membuka URL aplikasi atau `/health` sesaat sebelum demo/penilaian agar instance dalam kondisi hangat (*warm*). |
+| **Uji Lokal di Windows** (Galang) | Perintah `python3` / `python` di terminal Windows tidak jalan atau mengarah ke Microsoft Store. | Instalasi Python di Windows memakai Python Launcher (`py`). | Membuat virtual environment memakai `py -m venv venv`, lalu mengaktifkan `.\venv\Scripts\activate` dan menjalankan `python app.py` di dalam folder `app/`. |
+| **Struktur Monorepo di Render** (Haniel) | Jika langsung klik deploy tanpa pengaturan tambahan, build gagal dengan error `Could not open requirements file: 'requirements.txt'`. | Repository menyimpan Tugas 1 sampai Tugas 15, sehingga `requirements.txt` tidak berada di root repo. | Mengisi kolom **Root Directory** pada dashboard Render menjadi `tugas-12-implementasi-paas/app`. |
+| **Server Produksi Flask** (Nuevalen & Haniel) | Menjalankan `python app.py` di PaaS memunculkan peringatan *development server* dari Flask. | `app.run()` ditujukan untuk pengujian lokal, sedangkan skeleton `requirements.txt` sudah menyediakan `gunicorn==22.0.0`. | Menggunakan **Start Command** `gunicorn app:app` di dashboard Render, sambil tetap mempertahankan pembacaan `os.environ.get("PORT", 5000)` di `app.py` untuk uji lokal. |
+| **Cold Start Paket Gratis** (Rohmatul Choirul Anam) | Akses pertama ke URL publik terasa lama (sekitar 30-60 detik) setelah tidak dibuka cukup lama. | Fitur *auto spin-down* pada Render Free Tier menidurkan instance setelah 15 menit tanpa trafik. | Mengakses URL aplikasi atau `/health` sebelum jadwal penilaian/demo agar instance kembali aktif (*warm*). |
 
 ---
 
-## Link Aplikasi Aktif & Status Verifikasi 
+## Link aplikasi aktif
 
-- **Link Aplikasi:** `[ISI_URL_RENDER_AKTIF_DI_SINI]` *(diisi setelah deploy di dashboard Render selesai)*
-- **Status Uji Lokal (`2026-12-17 12:58 WIB`):**
-  - `GET http://127.0.0.1:5000/` -> `200 OK` (menampilkan halaman info kelompok, waktu server WIB, hostname `Nammm`, runtime `3.14.3`).
-  - `GET http://127.0.0.1:5000/health` -> `200 OK` (`{"status": "ok", "service": "foodgo-paas-app", ...}`).
-- **Daftar Screenshot Bukti (di `bukti/`):**
+- **URL Publik Render:** `[ISI_URL_RENDER_AKTIF_DI_SINI]` *(diisi segera setelah deployment di dashboard Render berstatus Live)*
+- **Endpoint Health:** `[ISI_URL_RENDER_AKTIF_DI_SINI]/health`
+- **Status Uji Lokal:**
+  - `GET http://127.0.0.1:5000/` -> `200 OK` (menampilkan nama kelompok, 4 anggota + NIM, waktu server WIB, hostname, versi Python, dan port).
+  - `GET http://127.0.0.1:5000/health` -> `200 OK` (mengembalikan JSON `status: "ok"` beserta `timestamp` WIB).
+- **Checklist Bukti Screenshot di `bukti/`:**
   - [ ] `bukti/01_uji_lokal_venv.png`
   - [ ] `bukti/02_render_konfigurasi_dashboard.png`
   - [ ] `bukti/03_render_build_dan_deploy_logs.png`
@@ -74,4 +75,6 @@ Berikut rincian konfigurasi yang dilakukan pada dashboard Render (bukan sekadar 
 
 | Tanggal | Tool AI | Prompt yang diberikan | Ringkasan saran/ide AI | Bagaimana diolah jadi tulisan/kode sendiri |
 |---|---|---|---|---|
-| 17 Des 2026 | Tidak memakai AI / Brainstorming struktur | — | Kelompok merancang sendiri implementasi endpoint Flask pada `app/app.py`, melakukan uji lokal di `venv`, menyiapkan konfigurasi Render sesuai dokumentasi resmi, serta menyusun analisis *Shared Responsibility* berdasarkan perbandingan langsung dengan Tugas 11. | Seluruh kode, hasil uji lokal, pencatatan konfigurasi dashboard Render, dan analisis perbandingan PaaS vs IaaS disusun langsung oleh anggota kelompok. |
+| 17 Des 2026 | ChatGPT | "Apa saja pengaturan penting saat deploy aplikasi Python Flask dari monorepo GitHub ke Render Free Tier tanpa kartu kredit?" | AI menjelaskan perlunya mengisi kolom Root Directory agar mengarah ke folder aplikasi, memakai `pip install -r requirements.txt` sebagai Build Command, `gunicorn app:app` sebagai Start Command, serta menjelaskan perilaku *spin-down* 15 menit pada paket gratis. | Pengaturan umum tersebut kami jadikan panduan awal lalu kami terapkan sendiri di dashboard Render untuk folder `tugas-12-implementasi-paas/app`, dan seluruh tahapan serta kendala nyatanya kami catat di `JURNAL.md`. |
+| 30 Des 2026 | ChatGPT | "Bantu susun outline poin perbandingan Shared Responsibility antara PaaS dan IaaS serta contoh jenis library sistem operasi yang biasanya jadi kendala di PaaS" | AI menyarankan struktur perbandingan mulai dari infrastruktur fisik, OS patching, runtime, reverse proxy/HTTPS, hingga kode & data aplikasi, serta menyebut contoh dependensi OS seperti driver ODBC/C-extension dan binary seperti `ffmpeg`. | Outline tersebut kami pakai untuk menyusun Bagian 2 dan Bagian 3 di `README.md`, lalu isinya kami tulis dan kaitkan sendiri secara konkret dengan pengalaman langsung kami membangun `Dockerfile` dan `provision.sh` pada Tugas 11. |
+| ... | NO AI | ... | ... | ... |

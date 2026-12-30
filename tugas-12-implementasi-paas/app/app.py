@@ -22,13 +22,14 @@ WIB = datetime.timezone(datetime.timedelta(hours=7))
 
 @app.route("/")
 def index():
+    # TODO 1: kembalikan response yang menampilkan NAMA_KELOMPOK dan
+    # waktu server saat ini (datetime.datetime.now()).
     now_wib = datetime.datetime.now(WIB).strftime("%Y-%m-%d %H:%M:%S WIB")
     hostname = socket.gethostname()
     py_ver = platform.python_version()
     port = os.environ.get("PORT", "5000")
-    anggota_rows = "".join(
-        f"<li><strong>{nama}</strong> (<code>{nim}</code>)</li>"
-        for nama, nim in ANGGOTA
+    daftar_anggota = "".join(
+        f"<li>{nama} ({nim})</li>" for nama, nim in ANGGOTA
     )
     return f"""<!DOCTYPE html>
 <html lang="id">
@@ -37,31 +38,30 @@ def index():
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>FoodGo PaaS - Tugas 12</title>
   <style>
-    body {{ font-family: system-ui, -apple-system, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 20px; color: #1f2937; background: #f9fafb; }}
-    .card {{ background: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }}
-    h1 {{ margin-top: 0; color: #111827; font-size: 1.5rem; }}
-    .badge {{ display: inline-block; background: #dcfce7; color: #166534; padding: 4px 10px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; }}
-    table {{ width: 100%; border-collapse: collapse; margin: 16px 0; }}
-    td {{ padding: 8px 6px; border-bottom: 1px solid #f3f4f6; }}
-    td:first-child {{ font-weight: 600; width: 180px; color: #4b5563; }}
-    a {{ color: #2563eb; text-decoration: none; font-weight: 600; }}
-    a:hover {{ text-decoration: underline; }}
+    body {{ font-family: Arial, sans-serif; max-width: 700px; margin: 36px auto; padding: 0 18px; color: #222; background: #f6f7f9; }}
+    .box {{ background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 20px 24px; }}
+    h1 {{ margin-top: 0; font-size: 22px; }}
+    table {{ width: 100%; border-collapse: collapse; margin: 14px 0; }}
+    td {{ padding: 7px 6px; border-bottom: 1px solid #eee; }}
+    td:first-child {{ font-weight: bold; width: 170px; color: #555; }}
+    code {{ background: #f1f3f5; padding: 2px 5px; border-radius: 4px; }}
+    a {{ color: #0d6efd; text-decoration: none; }}
   </style>
 </head>
 <body>
-  <div class="card">
-    <span class="badge">PaaS Active - FoodGo</span>
-    <h1>Tugas 12 — Implementasi PaaS (Flask)</h1>
+  <div class="box">
+    <h1>FoodGo - Tugas 12 Implementasi PaaS</h1>
     <p><strong>Kelompok:</strong> {NAMA_KELOMPOK}</p>
     <table>
+      <tr><td>Status Layanan</td><td>Aktif (Flask + PaaS)</td></tr>
       <tr><td>Waktu Server</td><td>{now_wib}</td></tr>
       <tr><td>Hostname Instance</td><td><code>{hostname}</code></td></tr>
-      <tr><td>Python Runtime</td><td><code>{py_ver}</code></td></tr>
-      <tr><td>Port Aplikasi</td><td><code>{port}</code></td></tr>
-      <tr><td>Health Endpoint</td><td><a href="/health">/health</a></td></tr>
+      <tr><td>Versi Python</td><td><code>{py_ver}</code></td></tr>
+      <tr><td>Port Aktif</td><td><code>{port}</code></td></tr>
+      <tr><td>Endpoint Health</td><td><a href="/health">/health</a></td></tr>
     </table>
     <h3>Anggota Kelompok</h3>
-    <ul>{anggota_rows}</ul>
+    <ul>{daftar_anggota}</ul>
   </div>
 </body>
 </html>"""
@@ -69,6 +69,7 @@ def index():
 
 @app.route("/health")
 def health():
+    # TODO 2: kembalikan JSON status sehat, mis. {"status": "ok", "timestamp": ...}
     now_wib = datetime.datetime.now(WIB).isoformat()
     return jsonify({
         "status": "ok",
