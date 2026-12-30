@@ -70,10 +70,10 @@ Kebijakan **Level 2 (AI Assisted Idea Generation & Structuring)** berlaku — li
 
 | Nama | NIM | Kontribusi Utama |
 |---|---|---|
-| **Nuevalen Refitra Alswando** | 103072430008 | Melengkapi implementasi endpoint `/` dan `/health` di `app/app.py` (info kelompok, waktu WIB, metadata runtime, env `PORT`) serta penyusunan analisis kasus keterbatasan library OS pada PaaS |
-| **Galang Herjuo Mulya** | 103072430006 | Pengujian lokal aplikasi di `venv`, verifikasi dependensi `app/requirements.txt` (`flask`, `gunicorn`), pengecekan respon HTTP `/` dan `/health`, serta dokumentasi perbandingan skenario PaaS vs IaaS |
-| **Haniel Juanta Sembiring** | 103072400145 | Konfigurasi layanan Web Service pada dashboard PaaS **Render** (Root Directory, Build Command, Start Command `gunicorn`), verifikasi log build & URL publik, serta pengumpulan screenshot bukti di `bukti/` |
-| **Rohmatul Choirul Anam** | 103072400024 | Pengujian akses URL publik, penyusunan tabel *Shared Responsibility* (Developer vs Platform PaaS dibanding Tugas 11 IaaS), serta penulisan dokumentasi proses di `JURNAL.md` |
+| **Nuevalen Refitra Alswando** | 103072430008 | Melengkapi implementasi endpoint `/` dan `/health` di `app/app.py` (info kelompok, waktu WIB, metadata runtime, env `PORT`) serta penyusunan analisis keterbatasan library OS khusus pada PaaS |
+| **Galang Herjuo Mulya** | 103072430006 | Pengujian lokal aplikasi di `venv`, verifikasi dependensi `app/requirements.txt` (`flask==3.0.3`, `gunicorn==22.0.0`), pengecekan respon HTTP `/` dan `/health`, serta dokumentasi skenario kapan IaaS lebih tepat dibanding PaaS |
+| **Haniel Juanta Sembiring** | 103072400145 | Deployment aplikasi ke platform PaaS **PythonAnywhere** (Free Tier Beginner tanpa kartu kredit), konfigurasi Bash console (`git clone`, `venv`, `pip install`), pengaturan tab **Web** & file **WSGI**, serta pengambilan seluruh bukti screenshot di `bukti/` |
+| **Rohmatul Choirul Anam** | 103072400024 | Pengujian akses URL publik live (`/` dan `/health`), penyusunan tabel *Shared Responsibility* (Developer vs Platform PaaS dibanding Tugas 11 IaaS), serta pencatatan kendala & langkah konfigurasi di `JURNAL.md` |
 
 ---
 
@@ -82,40 +82,53 @@ Kebijakan **Level 2 (AI Assisted Idea Generation & Structuring)** berlaku — li
 > **Kontributor:**
 > - **Nuevalen Refitra Alswando (103072430008):** Implementasi `app/app.py`
 > - **Galang Herjuo Mulya (103072430006):** Pengujian lokal (`venv`) dan verifikasi endpoint
-> - **Haniel Juanta Sembiring (103072400145):** Deployment ke Render, konfigurasi dashboard, dan bukti screenshot
+> - **Haniel Juanta Sembiring (103072400145):** Deployment ke PythonAnywhere, konfigurasi WSGI, dan pengumpulan bukti screenshot
 
-### 1.1 Link Aplikasi Publik (Render Free Tier)
+### 1.1 Link Aplikasi Publik Aktif (PythonAnywhere Free Tier)
 
-- **Platform PaaS:** Render - Web Service (`Free` tier, tanpa kartu kredit)
-- **URL Aplikasi Utama:** `[ISI_URL_RENDER_AKTIF_DI_SINI]` *(ganti dengan URL `https://xxxx.onrender.com/` setelah deploy selesai)*
-- **URL Endpoint Health:** `[ISI_URL_RENDER_AKTIF_DI_SINI]/health`
-- **Catatan *Spin-Down* Free Tier:** Pada paket gratis Render, service otomatis masuk mode tidur (*spin down*) apabila tidak ada request selama 15 menit. Saat link dibuka pertama kali setelah idle, browser perlu menunggu proses *cold start* sekitar 30-60 detik hingga halaman kembali merespons normal.
+- **Platform PaaS:** **PythonAnywhere** - Free Tier `Beginner` (USD 0/bulan, tanpa kartu kredit)
+- **URL Aplikasi Utama:** https://gatoo.pythonanywhere.com/
+- **URL Endpoint Health:** https://gatoo.pythonanywhere.com/health
+- **Status Akses:** **Aktif (`200 OK`)** hingga **30 Januari 2027** (dapat diperpanjang gratis 1 klik lewat tombol *Run until 1 month from today* di tab Web; tidak mengalami *sleep* 15 menit sehingga langsung merespons ketika dibuka dosen/asisten).
 
-### 1.2 Ringkasan Implementasi `app/app.py` & Hasil Uji Lokal
+*(Catatan: Kelompok awalnya mencoba Render Free Tier, namun saat menekan Deploy muncul verifikasi kartu kredit Stripe sebesar USD 1. Sesuai aturan bebas biaya & tanpa kartu kredit pada `README.md`, deployment langsung dialihkan ke **PythonAnywhere Beginner Free Tier**).*
 
-Skeleton [`app/app.py`](app/app.py) dilengkapi sesuai `# TODO 1` dan `# TODO 2` tanpa mengubah daftar paket pada [`app/requirements.txt`](app/requirements.txt) (`flask==3.0.3` dan `gunicorn==22.0.0`):
-1. **Endpoint `GET /` (`# TODO 1`):** Menampilkan halaman HTML berisi nama kelompok, daftar 4 anggota + NIM, waktu server saat ini dalam WIB (`UTC+7`), hostname instance, versi Python, port aktif dari environment variable `PORT`, dan tautan ke `/health`.
-2. **Endpoint `GET /health` (`# TODO 2`):** Mengembalikan respons JSON `200 OK` berisi `status`, `service`, `kelompok`, dan `timestamp` ISO-8601 WIB untuk kebutuhan *health check* otomatis oleh platform PaaS.
+### 1.2 Ringkasan Implementasi `app/app.py` & Hasil Pengujian
 
-**Hasil pengujian lokal sebelum deploy (`venv` lokal di port `5000`):**
-- `GET http://127.0.0.1:5000/` menghasilkan status **`200 OK`** dan merender halaman HTML info kelompok serta waktu server WIB secara dinamis.
-- `GET http://127.0.0.1:5000/health` menghasilkan status **`200 OK`** dengan payload JSON:
-  ```json
-  {
-    "kelompok": "Kelompok Sistem Terdistribusi & Komputasi Awan (Nuevalen, Galang, Haniel, Rohmatul Choirul Anam)",
-    "service": "foodgo-paas-app",
-    "status": "ok",
-    "timestamp": "2026-12-31T00:15:00+07:00"
-  }
-  ```
+Skeleton [`app/app.py`](app/app.py) dilengkapi sesuai `# TODO 1` dan `# TODO 2` dengan dependensi [`app/requirements.txt`](app/requirements.txt) (`flask==3.0.3`, `gunicorn==22.0.0`):
+1. **Endpoint `GET /` (`# TODO 1`):** Mengembalikan halaman HTML status yang menampilkan nama kelompok, daftar 4 anggota + NIM, waktu server WIB (`UTC+7`), hostname instance, versi Python, port aktif, dan tautan `/health`.
+2. **Endpoint `GET /health` (`# TODO 2`):** Mengembalikan JSON status sehat `200 OK` berisi `status`, `service`, `kelompok`, dan `timestamp` ISO-8601 WIB.
 
-### 1.3 Bukti Screenshot di Folder `bukti/`
+**Perbandingan Hasil Uji Lokal vs Live di PythonAnywhere:**
 
-Dokumentasi visual proses pengujian lokal, pengaturan dashboard Render, log build, dan tampilan aplikasi live disimpan pada folder [`bukti/`](bukti/):
-1. `bukti/01_uji_lokal_venv.png` - Eksekusi `app.py` di dalam `venv` lokal dan hasil akses `http://127.0.0.1:5000/` di browser.
-2. `bukti/02_render_konfigurasi_dashboard.png` - Konfigurasi *Root Directory* (`tugas-12-implementasi-paas/app`), *Build Command*, *Start Command* (`gunicorn app:app`), dan pemilihan paket `Free` di dashboard Render.
-3. `bukti/03_render_build_dan_deploy_logs.png` - Log proses build (`pip install -r requirements.txt`) hingga status layanan menjadi `Live` di dashboard Render.
-4. `bukti/04_live_app_browser_dan_health.png` - Screenshot halaman utama `/` dan respon JSON `/health` ketika diakses melalui URL HTTPS publik Render.
+| Pengujian | URL yang Diakses | Status HTTP | Hostname Instance | Versi Python | Waktu Uji (WIB) |
+|---|---|---|---|---|---|
+| **Uji Lokal (`venv` Windows)** | `http://127.0.0.1:5000/` & `/health` | `200 OK` | `DESKTOP-LNBEAOB` | `3.12.9` | `2026-12-31 00:15:14 WIB` |
+| **Live PaaS (PythonAnywhere)** | `https://gatoo.pythonanywhere.com/` | `200 OK` | `blue-liveweb49` | `3.10.12` | `2026-12-31 00:46:57 WIB` |
+| **Live Health Endpoint** | `https://gatoo.pythonanywhere.com/health` | `200 OK` | `blue-liveweb49` | `3.10.12` | `2026-12-31 00:47:30 WIB` |
+
+Respon JSON aktual dari `https://gatoo.pythonanywhere.com/health`:
+```json
+{
+  "kelompok": "Kelompok Sistem Terdistribusi & Komputasi Awan (Nuevalen, Galang, Haniel, Rohmatul Choirul Anam)",
+  "service": "foodgo-paas-app",
+  "status": "ok",
+  "timestamp": "2026-12-31T00:47:30.199555+07:00"
+}
+```
+
+### 1.3 Bukti Screenshot Aplikasi Live & Dashboard Platform (`bukti/`)
+
+1. **Uji Lokal di `venv` (`http://127.0.0.1:5000/`):** [`bukti/01_uji_lokal_venv.png`](bukti/01_uji_lokal_venv.png)
+2. **Bash Console PythonAnywhere (`git clone`, pembuatan `foodgo-venv`, & `pip install -r requirements.txt`):** [`bukti/02_pythonanywhere_console_clone_dan_install.png`](bukti/02_pythonanywhere_console_clone_dan_install.png)
+3. **Konfigurasi Dashboard Tab Web & WSGI (`Gatoo.pythonanywhere.com`):** [`bukti/03_pythonanywhere_web_konfigurasi.png`](bukti/03_pythonanywhere_web_konfigurasi.png)
+4. **Aplikasi Live Diakses di Browser (`https://gatoo.pythonanywhere.com/`):**
+
+   ![Live App PythonAnywhere](bukti/04_live_app_browser.png)
+
+5. **Endpoint Health Live di Browser (`https://gatoo.pythonanywhere.com/health`):**
+
+   ![Live Health JSON](bukti/05_live_app_health_json.png)
 
 ---
 
@@ -123,26 +136,25 @@ Dokumentasi visual proses pengujian lokal, pengaturan dashboard Render, log buil
 
 > **Kontributor:** Rohmatul Choirul Anam (103072400024) & Haniel Juanta Sembiring (103072400145)
 
-Berbeda dengan **Tugas 11 (IaaS)** di mana kelompok harus menyiapkan `Dockerfile` dari `ubuntu:22.04`, menjalankan `apt-get install`, mengatur `tzdata`, menulis `provision.sh`, serta menyalakan daemon/proses sendiri, pada **Tugas 12 (PaaS - Render)** lapisan infrastruktur hingga runtime sudah ditangani platform. Pemisahan ini sejalan dengan konsep **Shared Responsibility Model** (yang akan dibahas lebih mendalam pada Tugas 14):
+Berbeda dengan **Tugas 11 (IaaS)** di mana kelompok harus menyiapkan `Dockerfile` berbasis `ubuntu:22.04`, menjalankan `apt-get install`, mengatur `tzdata`, menulis `provision.sh`, serta menjaga daemon/proses sendiri, pada **Tugas 12 (PaaS - PythonAnywhere)** seluruh lapisan infrastruktur, OS, web server, hingga HTTPS otomatis dikelola oleh platform. Pembagian ini mencerminkan **Shared Responsibility Model** (yang akan dibahas lebih dalam pada Tugas 14):
 
-| Lapisan / Aspek Pengelolaan | Cara di Tugas 11 (IaaS / Simulasi VM) | Cara di Tugas 12 (PaaS - Render) | Penanggung Jawab di PaaS |
+| Lapisan / Aspek Pengelolaan | Cara di Tugas 11 (IaaS / Simulasi VM) | Cara di Tugas 12 (PaaS - PythonAnywhere) | Penanggung Jawab di PaaS |
 |---|---|---|---|
-| **Data Center, Server Fisik, Storage, & Jaringan** | Dikelola penyedia infrastruktur / host | Dikelola penuh oleh Render | **Platform (Render)** |
-| **Virtualisasi / Container Host** | Dikelola penyedia / Docker Engine | Dikelola penuh oleh Render | **Platform (Render)** |
-| **Sistem Operasi & *OS Security Patching*** | **Developer** memilih `ubuntu:22.04`, menjalankan `apt-get update`, dan bertanggung jawab atas patch keamanan OS | Render menyediakan OS terkelola serta menerapkan pembaruan keamanan OS secara otomatis | **Platform (Render)** |
-| **Instalasi Runtime & Lingkungan Build** | **Developer** menginstal `python3`, `curl`, `cron`, `tzdata`, dll. lewat `apt` | Render menyiapkan runtime Python 3 dan otomatis menjalankan `pip install -r requirements.txt` | **Platform (eksekusi) & Developer (daftar paket)** |
-| **Web Server / Reverse Proxy & Routing Port** | **Developer** mengatur proses HTTP dan mapping port secara manual | Render menyediakan *reverse proxy*, routing domain publik, dan menyuntikkan env `PORT` ke `gunicorn` | **Platform (Render)** |
-| **Sertifikat TLS / HTTPS** | **Developer** harus pasang Nginx + Certbot manual jika ingin HTTPS | Render otomatis menerbitkan dan memperbarui sertifikat SSL/TLS (`https://*.onrender.com`) | **Platform (Render)** |
-| **Deploy Ulang (CI/CD dari GitHub)** | Harus dibuat manual (build & restart container sendiri) | Otomatis build & deploy ulang setiap kali ada `git push` ke branch `main` | **Platform (Render)** |
-| **Kode Aplikasi & Endpoint HTTP** | **Developer** | **Developer** (`app/app.py`) | **Developer (Kelompok)** |
-| **Daftar Dependensi & Variabel Lingkungan Aplikasi** | **Developer** | **Developer** (`app/requirements.txt` & env dashboard) | **Developer (Kelompok)** |
+| **Data Center, Server Fisik, Storage, & Jaringan** | Dikelola penyedia infrastruktur / host | Dikelola penuh oleh PythonAnywhere (node `blue-liveweb49`) | **Platform (PythonAnywhere)** |
+| **Virtualisasi & Isolasi Lingkungan Host** | Dikelola penyedia / Docker Engine | Dikelola penuh oleh PythonAnywhere | **Platform (PythonAnywhere)** |
+| **Sistem Operasi & *OS Security Patching*** | **Developer** memilih `ubuntu:22.04`, menjalankan `apt-get update`, dan menanggung patch keamanan OS | PythonAnywhere mengelola OS Linux server beserta pembaruan keamanannya secara otomatis | **Platform (PythonAnywhere)** |
+| **Runtime Python & Lingkungan Virtualenv** | **Developer** menginstal `python3`, `curl`, `cron`, `tzdata` lewat `apt` | PythonAnywhere sudah menyediakan runtime `Python 3.10.12` siap pakai; developer hanya memasang paket `pip` ke `foodgo-venv` | **Platform (runtime) & Developer (daftar paket `pip`)** |
+| **Web Server, WSGI Worker, & Routing Domain/Port** | **Developer** menjalankan proses HTTP & mapping port secara manual | PythonAnywhere menyediakan web server uWSGI/Nginx, routing domain `gatoo.pythonanywhere.com`, dan manajemen worker otomatis | **Platform (PythonAnywhere)** |
+| **Sertifikat TLS / HTTPS** | **Developer** harus konfigurasi Nginx + Certbot manual jika butuh HTTPS | PythonAnywhere otomatis menyediakan dan memperpanjang sertifikat HTTPS untuk `https://gatoo.pythonanywhere.com` | **Platform (PythonAnywhere)** |
+| **Kode Aplikasi & Endpoint HTTP** | **Developer** | **Developer** (`app/app.py` dan pengaitan entry WSGI `from app import app as application`) | **Developer (Kelompok)** |
+| **Daftar Dependensi & Konfigurasi Aplikasi** | **Developer** | **Developer** (`app/requirements.txt`, path source code, dan virtualenv) | **Developer (Kelompok)** |
 | **Data & Keamanan Logika Aplikasi** | **Developer** | **Developer** (validasi input, autentikasi, manajemen secret aplikasi) | **Developer (Kelompok)** |
 
 **Hal konkret yang tidak perlu lagi kami urus sendiri di PaaS dibanding Tugas 11:**
-1. **Tidak mengurus OS dan *patching*:** Kami tidak perlu lagi menulis perintah `apt-get update`, memilih distribusi Linux, maupun memantau pembaruan keamanan kernel/paket OS.
-2. **Tidak mengonfigurasi web server / reverse proxy dan HTTPS:** Di Tugas 11 (atau Tugas 10), kami harus mengatur Nginx dan mapping port sendiri; di Render, cukup mendaftarkan *Start Command* `gunicorn app:app` dan aplikasi langsung aktif dengan domain HTTPS valid.
-3. **Tidak perlu menjaga proses agar tetap hidup secara manual:** Tidak perlu menulis trik `exec tail -f` atau unit `systemd` supaya layanan tetap berjalan, karena Render langsung memantau proses `gunicorn` dan me-restart container bila crash.
-4. **Deployment terintegrasi langsung dengan GitHub:** Begitu perubahan `app.py` di-push ke branch `main`, Render langsung melakukan build ulang dan menukar versi aktif tanpa perlu login SSH ke server.
+1. **Tidak mengurus OS dan *patching* keamanan:** Kami tidak lagi memilih base image Linux, menjalankan `apt-get update && apt-get install`, atau memantau pembaruan paket sistem operasi.
+2. **Tidak mengonfigurasi web server / reverse proxy dan HTTPS:** Di Tugas 10 dan 11 kami harus mengatur konfigurasi Nginx, port container, dan layanan HTTP sendiri; di PythonAnywhere cukup menunjuk objek Flask pada file WSGI dan menekan tombol **Reload**, maka layanan langsung aktif dengan sertifikat HTTPS valid.
+3. **Tidak perlu menjaga proses agar tetap hidup secara manual:** Tidak perlu menulis trik `exec tail -f` atau skrip daemon agar server tidak berhenti, karena siklus hidup proses WSGI dikelola penuh oleh platform.
+4. **Pembaruan aplikasi cepat:** Ketika ada perubahan kode di GitHub, cukup menjalankan `git pull` di Bash console dan menekan tombol **Reload** tanpa membangun ulang image OS dari awal.
 
 ---
 
@@ -152,24 +164,24 @@ Berbeda dengan **Tugas 11 (IaaS)** di mana kelompok harus menyiapkan `Dockerfile
 
 ### 3.1 Apa yang Terjadi Jika Aplikasi Membutuhkan Library Sistem Operasi Khusus?
 
-Pada layanan PaaS berbasis *managed runtime* (seperti Render Native Python atau PythonAnywhere), akses pengembang dibatasi pada lapisan aplikasi dan manajer paket bahasa pemrograman (`pip` melalui `requirements.txt`). Developer **tidak memiliki hak akses `root`** untuk menjalankan `apt-get install`, mengubah konfigurasi sistem `/etc/`, atau memasang driver kernel/OS.
+Pada layanan PaaS berbasis *managed runtime* seperti **PythonAnywhere**, akses pengguna dibatasi pada ruang user biasa (`/home/Gatoo`) dan manajer paket Python (`pip` di dalam virtualenv). Pengembang **tidak memiliki hak akses `root` (`sudo`)** untuk menjalankan `apt-get install`, mengubah konfigurasi `/etc/`, atau memasang driver/modul kernel.
 
-Jika aplikasi FoodGo membutuhkan komponen level OS yang tidak tersedia secara bawaan di image runtime platform, misalnya:
-- **Driver database *proprietary* atau ekstensi C/native** seperti Microsoft ODBC Driver (`msodbcsql18`), Oracle Instant Client, atau *shared library* C versi spesifik (`libgeos`, `libxml2`, `libpq-dev`).
-- **Binary utilitas sistem eksternal** seperti `ffmpeg` (pemrosesan video/audio), `tesseract-ocr` lengkap dengan paket bahasa lokal, atau `wkhtmltopdf` untuk ekspor laporan PDF.
-- **Daemon background tingkat OS** seperti layanan `cron` sistem (`/etc/cron.d/`), `rsync`, atau penyesuaian parameter jaringan/kernel (`sysctl`).
+Apabila aplikasi FoodGo memerlukan komponen level sistem operasi yang tidak disediakan secara bawaan oleh image sistem PythonAnywhere, misalnya:
+- **Driver database *proprietary* atau library native C** seperti Microsoft ODBC Driver (`msodbcsql18`), Oracle Instant Client, atau *shared library* C versi tertentu (`libgeos`, `libxml2`, `libpq-dev`).
+- **Binary utilitas eksternal** seperti `ffmpeg` (pengolahan audio/video), `tesseract-ocr` beserta model bahasa tambahan, atau `wkhtmltopdf` versi kustom.
+- **Layanan daemon tingkat OS atau akses jaringan khusus** seperti daemon `cron` sistem (`/etc/cron.d/`), *outbound connection* ke API eksternal bebas (pada PythonAnywhere Free Tier, akses internet keluar dibatasi hanya ke daftar *allowlist*), atau tuning parameter kernel (`sysctl`).
 
-Maka ada dua kegagalan yang langsung terjadi di PaaS:
-1. **Build gagal (*compile error*):** Saat `pip install` mencoba mengompilasi paket Python yang membungkus library C, proses build langsung berhenti karena *header file* (`.h`) atau *shared object* (`.so`) tidak ditemukan di OS.
-2. **Runtime error:** Aplikasi tetap ter-build, tetapi langsung crash (`FileNotFoundError` / `OSError: cannot open shared object file`) begitu kode memanggil binary atau driver OS yang tidak terpasang.
+Maka akan muncul dua kendala nyata di PaaS:
+1. **Instalasi gagal saat `pip install`:** Paket Python yang membutuhkan kompilasi ekstensi C gagal terpasang karena *header file* (`.h`) atau *shared library* (`.so`) level OS tidak ada dan tidak bisa diinstal via `apt`.
+2. **Error saat *runtime*:** Aplikasi memunculkan `FileNotFoundError`, `OSError: cannot open shared object file`, atau `ConnectionRefusedError` ketika memanggil binary OS maupun endpoint eksternal yang dibatasi platform.
 
 ### 3.2 Kapan IaaS atau Kontainer Custom (Tugas 11) Lebih Tepat Dibanding PaaS?
 
 | Kondisi Kebutuhan Sistem FoodGo | Pilihan Lebih Tepat | Alasan Teknis |
 |---|---|---|
-| Aplikasi web / REST API standar berbasis Python, Node.js, atau Go tanpa dependensi biner OS khusus | **PaaS** (Tugas 12) | Tim bisa fokus 100% pada fitur bisnis tanpa mengurus OS, HTTPS, reverse proxy, maupun server patching; waktu rilis paling cepat. |
-| Butuh driver khusus, binary OS (`ffmpeg`, `tesseract`, `rsync`), atau mengunci versi library C tertentu | **IaaS / Custom Container** (Tugas 11) | Lewat VM IaaS atau `Dockerfile` sendiri, tim punya akses penuh (`root` / `apt-get`) untuk merakit lingkungan OS persis sesuai kebutuhan aplikasi. |
-| Menjalankan pekerjaan terjadwal sistem (`cron`), pembersihan log file host, atau beberapa daemon OS sekaligus | **IaaS / Custom Container** (Tugas 11) | PaaS web service dirancang untuk satu proses HTTP (*request-response*) dan sering melakukan *spin-down* saat tidak ada trafik HTTP, sehingga tidak cocok untuk daemon/cron persisten. |
-| Kebutuhan isolasi kernel penuh, kepatuhan regulasi ketat, atau arsitektur jaringan VPC & firewall kustom | **IaaS (VM Penuh)** | VM IaaS menyediakan batas isolasi hypervisor, konfigurasi *Security Group*/VPC tingkat jaringan, serta disk penyimpanan persisten (EBS) yang tidak bisa diutak-atik pada PaaS free/shared runtime. |
+| Aplikasi web / REST API Python standar tanpa dependensi biner OS khusus | **PaaS** (Tugas 12) | Pengembang cukup fokus menulis kode Python; tidak perlu mengurus OS, HTTPS, reverse proxy, maupun server patching. |
+| Butuh driver khusus, binary OS (`ffmpeg`, `tesseract`, `rsync`), atau versi library C spesifik | **IaaS / Custom Container** (Tugas 11) | Pada VM IaaS atau `Dockerfile` kustom, tim memegang akses `root` dan bebas menginstal paket `apt` apa pun sesuai kebutuhan aplikasi. |
+| Menjalankan pekerjaan terjadwal sistem (`cron`), pembersihan log file host, atau beberapa daemon OS paralel | **IaaS / Custom Container** (Tugas 11) | Skenario seperti Tugas 11 (`cron` + `rsync` + `find` + HTTP server lokal) jauh lebih cocok di server IaaS karena PaaS web app difokuskan untuk beban kerja HTTP WSGI/ASGI. |
+| Butuh koneksi jaringan keluar tanpa *allowlist*, isolasi kernel penuh, atau firewall VPC kustom | **IaaS (VM Penuh)** | VM IaaS menyediakan isolasi hypervisor penuh, kontrol *Security Group*/VPC bebas, serta disk penyimpanan persisten (EBS) yang tidak dibatasi kebijakan *shared PaaS*. |
 
-**Kesimpulan:** PaaS adalah pilihan paling efisien untuk layanan web standar seperti portal/API FoodGo agar beban operasional server minimal. Namun begitu aplikasi mulai bergantung pada library OS kustom, daemon non-HTTP, atau kendali keamanan level sistem operasi dan jaringan, tim harus beralih ke **IaaS** atau **custom Docker container** seperti pada Tugas 11.
+**Kesimpulan:** PaaS seperti PythonAnywhere sangat efisien untuk men-deploy aplikasi web Python standar dengan biaya nol dan beban operasional minimal. Namun ketika aplikasi membutuhkan library/driver OS khusus, daemon background tingkat sistem, atau kontrol infrastruktur jaringan dan keamanan penuh, tim harus memilih **IaaS** atau **custom container** seperti pada Tugas 11.
